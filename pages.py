@@ -44,7 +44,7 @@ def PAGES(g):
 <section class="sec note"><div class="wrap"><figure class="fieldnote" hidden><div class="fn-photo"></div><blockquote><p class="fn-text"></p><footer class="mono fn-meta"></footer></blockquote></figure></div></section>
 {cta('SLIDE NIGHT','Dim the lights.','Every photo on the site, full screen, one after another. The way trip photos were meant to be seen.','photos.html?view=show','Start the campfire show ▸')}'''
 
-    photos = phead('Field grid · Campfire show · Topo map · Trail log','All the photos','Every frame from every trip. Filter by park, state or what is in the shot, then pick how you want to see it.',('TRAIL','All photos','MILE','0.0')) + f'''
+    photos = phead('Field grid · Campfire show · Topo map · Trail log','All the photos','Every frame from every trip. Filter by park, state or what is in the shot, then pick how you want to see it.',('TRAIL','All photos','VIEWS','4 ways to look')) + f'''
 <section class="sec tools"><div class="wrap">
 <div class="vtabs" role="tablist" aria-label="How to view">{tabs_photos}</div>
 <div class="filters" aria-label="Filters"><div class="chips blazes" data-chips></div>
