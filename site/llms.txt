@@ -1,0 +1,13 @@
+# Dale Campion
+
+> Dale Campion's personal photo journal: trips to U.S. national parks, the mountains and the Pacific Northwest, shared with family and friends. No ads, comments or feeds.
+
+## Pages
+- [Home](https://rgwebd.github.io/dalecampion/): featured photos, recent trips, and how many national parks Dale has visited.
+- [All photos](https://rgwebd.github.io/dalecampion/photos.html): every photo, viewable as a masonry grid, a full-screen slideshow, a GPS map or a timeline; filter by park, state or tag.
+- [Albums](https://rgwebd.github.io/dalecampion/albums.html): one album per trip, each with a story layout.
+- [Parks roadmap](https://rgwebd.github.io/dalecampion/parks.html): map and checklist of all 63 U.S. national parks plus parks Dale adds; visited parks show a dated passport stamp, and a route line connects them in visit order.
+
+## Notes
+- Sample albums labeled "Sample" use credited, freely licensed photos from Wikimedia Commons until Dale's own photos replace them.
+- Park locations come from the National Park Service.

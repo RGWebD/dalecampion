@@ -1,0 +1,8 @@
+secrets/
+research/
+seed/cache/
+qa/*.png
+qa/upload/
+config.env
+__pycache__/
+site/a/
