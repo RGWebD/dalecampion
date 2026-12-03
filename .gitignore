@@ -6,3 +6,10 @@ qa/upload/
 config.env
 __pycache__/
 site/a/
+moto/research/thumbs/
+moto/research/sheets/
+moto/research/ways/
+moto/research/commons_sub.json
+moto/sheets2.py
+moto/__pycache__/
+__pycache__/
