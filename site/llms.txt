@@ -7,6 +7,7 @@
 - [All photos](https://rgwebd.github.io/dalecampion/photos.html): every photo, viewable as a masonry grid, a full-screen slideshow, a GPS map or a timeline; filter by park, state or tag.
 - [Albums](https://rgwebd.github.io/dalecampion/albums.html): one album per trip, each with a story layout.
 - [Parks roadmap](https://rgwebd.github.io/dalecampion/parks.html): map and checklist of all 63 U.S. national parks plus parks Dale adds; visited parks show a dated passport stamp, and a route line connects them in visit order.
+- [Travel Buddy](https://rgwebd.github.io/dalecampion/buddy.html): things to do around High Springs, Florida and any destination: springs, trails, restaurants, antiques, scenic drives and wildlife on a map, filtered by mood, plus a day or weekend adventure planner (romantic, adventurous or relaxed), a surprise day-trip picker and seasonal picks. Place data from OpenStreetMap and Wikipedia; weather from Open-Meteo.
 
 ## Notes
 - Sample albums labeled "Sample" use credited, freely licensed photos from Wikimedia Commons until Dale's own photos replace them.

@@ -28,6 +28,6 @@ for a in albums:
     open(os.path.join(SITE, 'a', a['slug'], 'index.html'), 'w').write(page)
     urls.append(BASE + 'album.html?a=' + a['slug'])
 parks = get('parks?select=code')
-sm = [BASE, BASE + 'photos.html', BASE + 'albums.html', BASE + 'parks.html', BASE + 'trips.html'] + urls + [BASE + 'park.html?p=' + p['code'] for p in parks]
+sm = [BASE, BASE + 'photos.html', BASE + 'albums.html', BASE + 'parks.html', BASE + 'trips.html', BASE + 'buddy.html'] + urls + [BASE + 'park.html?p=' + p['code'] for p in parks]
 open(os.path.join(SITE, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{html.escape(u)}</loc></url>' for u in sm) + '</urlset>\n')
 print('stubs', len(albums), 'sitemap', len(sm))

@@ -21,7 +21,7 @@ ICONS = {
  'lock': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
 }
 
-NAV = [('index.html','Home','home'),('photos.html','Photos','photos'),('albums.html','Albums','albums'),('parks.html','Parks','parks'),('trips.html','Trips','trips')]
+NAV = [('index.html','Home','home'),('photos.html','Photos','photos'),('albums.html','Albums','albums'),('parks.html','Parks','parks'),('trips.html','Trips','trips'),('buddy.html','Travel Buddy','buddy')]
 
 def head(title, desc, path, og=None, extra='', robots='index,follow'):
     url = BASE + ('' if path == 'index.html' else path)
@@ -54,8 +54,8 @@ def header(active):
 def footer():
     return f'''<footer class="foot"><div class="topo-bg" aria-hidden="true"></div><div class="wrap foot-in">
 <div class="foot-brand">{EMBLEM}<div><b>Dale Campion</b><p>Photos from national parks, mountains and the long roads between them. No feeds, no ads, no noise. Just the trail.</p></div></div>
-<nav class="foot-nav" aria-label="Footer"><a href="index.html">Home</a><a href="photos.html">All photos</a><a href="albums.html">Albums &amp; trips</a><a href="parks.html">Parks roadmap</a><a href="trips.html">Trip planner</a><a href="dashboard.html">Ranger station</a></nav>
-<div class="foot-note"><p class="mono">Leave no trace · Take only pictures</p><p class="egg-hint">Sasquatch has been spotted on this site. Type his other name to see him.</p><p class="mono small">Sample albums use photos from Wikimedia Commons, credited on each photo. Map data © OpenStreetMap contributors, OpenTopoMap. Park locations: National Park Service.</p><p class="mono small">Site by RGWebD</p></div>
+<nav class="foot-nav" aria-label="Footer"><a href="index.html">Home</a><a href="photos.html">All photos</a><a href="albums.html">Albums &amp; trips</a><a href="parks.html">Parks roadmap</a><a href="trips.html">Trip planner</a><a href="buddy.html">Travel Buddy</a><a href="dashboard.html">Ranger station</a></nav>
+<div class="foot-note"><p class="mono">Leave no trace · Take only pictures</p><p class="egg-hint">Sasquatch has been spotted on this site. Type his other name to see him.</p><p class="mono small">Sample albums use photos from Wikimedia Commons, credited on each photo. Map data © OpenStreetMap contributors, OpenTopoMap. Park locations: National Park Service. Travel Buddy places: OpenStreetMap, Wikipedia, Wikivoyage; weather: Open-Meteo.</p><p class="mono small">Site by RGWebD</p></div>
 </div></footer>'''
 
 def scripts(*names):

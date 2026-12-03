@@ -103,6 +103,7 @@ def PAGES(g):
 <div class="barricade" aria-hidden="true"><div class="bsign"><b>TRAIL CLOSED</b><span class="mono">Washout ahead</span></div><div class="bars"><i></i><i></i></div><div class="legs"><i></i><i></i></div></div>
 <div><p class="kicker mono">Error 404 · Trail closed</p><h1>This path washed out.</h1><p class="lede">The page you were looking for isn't on the map anymore. Head back to the trailhead and pick another route.</p><div class="ctas"><a class="btn sign" href="index.html">Back to the trailhead ▸</a><a class="btn ghost" href="photos.html">All photos</a></div></div></div></section>'''
 
+    from pages_buddy import buddy_page
     T = 'Dale Campion'
     return [
      dict(fn='index.html', title="Dale Campion · Photos from the national parks and the Pacific Northwest", desc=g['DESC'], body=index, active='home', js=['views','home'], bodycls='home'),
@@ -112,6 +113,7 @@ def PAGES(g):
      dict(fn='parks.html', title=f'National parks roadmap · {T}', desc="A map and checklist of all 63 U.S. national parks, with the ones Dale Campion has visited stamped, dated and linked to their photos.", body=parks, active='parks', js=['vendor:leaflet.js','views','parks'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='park.html', title=f'Park · {T}', desc="Photos and visit dates from one national park in Dale Campion's park passport.", body=park, active='parks', js=['vendor:leaflet.js','views','park'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='trips.html', title=f'Trip planner · {T}', desc="Plan a road trip through the national parks: pick parks on a map, sort them into the shortest order, see the driving miles and open the route in Google Maps.", body=trips, active='trips', js=['vendor:supabase.js','vendor:leaflet.js','views','trips'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
+     dict(fn='buddy.html', title=f'Travel Buddy: things to do near High Springs and on the road · {T}', desc="Things to do around High Springs, Florida and anywhere Dale and Mom travel: springs, trails, restaurants, scenic drives and day or weekend adventure plans.", body=buddy_page(g), active='buddy', js=['vendor:leaflet.js','vendor:supabase.js','views','buddy'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css"><link rel="stylesheet" href="assets/css/buddy.css?v='+g['V']+'">', bodycls='is-buddy'),
      dict(fn='dashboard.html', title=f'Ranger station · {T}', desc="Dale's private dashboard.", body=dash, active='', js=['vendor:supabase.js','vendor:exifr.js','vendor:leaflet.js','views','dashboard'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css"><link rel="stylesheet" href="assets/css/dash.css?v='+g['V']+'">', robots='noindex,nofollow', bodycls='is-dash'),
      dict(fn='404.html', title=f'Trail closed · {T}', desc='This page is not on the map.', body=notfound, active='', js=[], robots='noindex', bodycls='is-404'),
     ]
