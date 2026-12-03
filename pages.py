@@ -83,7 +83,6 @@ def PAGES(g):
 <section class="sec"><div class="wrap"><div class="sec-h"><p class="kicker mono">Trailheads here</p><h2>Albums from this park</h2></div><div class="signs" data-albums="park"></div></div></section>'''
 
     dash = '''<div id="dash" class="dash"><div class="wrap"><p class="mono">Loading the ranger station…</p></div></div>'''
-    reset = '''<div id="dash" class="dash"><div class="wrap dlogin"><div class="dcard" id="reset"><p class="mono">Checking your reset link…</p></div></div></div>'''
 
     notfound = f'''<script>(function(){{var m=location.pathname.match(/\\/a\\/([a-z0-9-]+)\\/?$/);if(m)location.replace((location.hostname.endsWith('github.io')?'/dalecampion/':'/')+'album.html?a='+m[1]);}})()</script><section class="lost"><div class="topo-bg" aria-hidden="true"></div><div class="wrap lost-in">
 <div class="barricade" aria-hidden="true"><div class="bsign"><b>TRAIL CLOSED</b><span class="mono">Washout ahead</span></div><div class="bars"><i></i><i></i></div><div class="legs"><i></i><i></i></div></div>
@@ -98,6 +97,5 @@ def PAGES(g):
      dict(fn='parks.html', title=f'National parks roadmap · {T}', desc="A map and checklist of all 63 U.S. national parks, with the ones Dale Campion has visited stamped, dated and linked to their photos.", body=parks, active='parks', js=['vendor:leaflet.js','views','parks'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='park.html', title=f'Park · {T}', desc="Photos and visit dates from one national park in Dale Campion's park passport.", body=park, active='parks', js=['vendor:leaflet.js','views','park'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='dashboard.html', title=f'Ranger station · {T}', desc="Dale's private dashboard.", body=dash, active='', js=['vendor:supabase.js','vendor:exifr.js','vendor:leaflet.js','views','dashboard'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css"><link rel="stylesheet" href="assets/css/dash.css?v='+g['V']+'">', robots='noindex,nofollow', bodycls='is-dash'),
-     dict(fn='reset.html', title=f'Reset password · {T}', desc="Set a new password for Dale's dashboard.", body=reset, active='', js=['vendor:supabase.js','reset'], extra='<link rel="stylesheet" href="assets/css/dash.css?v='+g['V']+'">', robots='noindex,nofollow', bodycls='is-dash'),
      dict(fn='404.html', title=f'Trail closed · {T}', desc='This page is not on the map.', body=notfound, active='', js=[], robots='noindex', bodycls='is-404'),
     ]

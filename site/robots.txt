@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard.html
-Disallow: /reset.html
 Sitemap: https://rgwebd.github.io/dalecampion/sitemap.xml
