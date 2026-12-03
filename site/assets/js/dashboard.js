@@ -21,13 +21,30 @@ function loginView(msg){
 <h1>Sign in, Dale</h1><p class="sub">This is where photos get uploaded, sorted into trips and stamped onto the parks map. Visitors never see it.</p>
 <form class="dform" data-login><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label>
 <button class="btn sign" type="submit">Sign in ▸</button><p class="derr" role="alert">${esc(msg || '')}</p></form>
-<details class="dhelp"><summary>Forgot the password?</summary><p>Ask Reese to reset it. It takes one line in the site's database settings.</p></details></div></div>`;
+<button class="dlink" type="button" data-forgot>Forgot password?</button></div></div>`;
+  $('[data-forgot]').onclick = () => forgotView($('[data-login] input[name=email]').value.trim());
   $('[data-login]').onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target); const b = $('button', e.target); b.disabled = true; b.textContent = 'Checking the permit…';
     const {error} = await sb.auth.signInWithPassword({email: f.get('email').trim(), password: f.get('password')});
     if (error){ loginView(error.message === 'Invalid login credentials' ? 'That email and password did not match.' : error.message); return; }
     start();
   };
+}
+function forgotView(email, msg, sent){
+  root.innerHTML = `<div class="wrap dlogin"><div class="dcard"><div class="dl-sign" aria-hidden="true"><b>LOST PERMIT</b><span class="mono">Reset the password</span></div>
+<h1>Forgot the password?</h1><p class="sub">Type the email you sign in with. We'll send a link that lets you pick a new password. It works once and expires in an hour.</p>
+${sent ? `<p class="dok" role="status">${esc(sent)}</p>` : ''}
+<form class="dform" data-forgot-form><label>Email<input type="email" name="email" autocomplete="username" required value="${esc(email || '')}"></label>
+<button class="btn sign" type="submit">${sent ? 'Send it again ▸' : 'Email me a reset link ▸'}</button><p class="derr" role="alert">${esc(msg || '')}</p></form>
+<button class="dlink" type="button" data-back>◂ Back to sign in</button></div></div>`;
+  $('[data-back]').onclick = () => loginView();
+  $('[data-forgot-form]').onsubmit = async e => {
+    e.preventDefault(); const em = new FormData(e.target).get('email').trim(); const b = $('button', e.target); b.disabled = true; b.textContent = 'Sending…';
+    const {error} = await sb.auth.resetPasswordForEmail(em, {redirectTo: C.siteUrl + 'reset.html'});
+    if (error){ forgotView(em, /rate|seconds|too many/i.test(error.message) ? 'Too many tries. Wait a minute, then try again.' : error.message); return; }
+    forgotView(em, '', `If ${em} is on the roster, a reset link is on its way. Check the inbox (and the spam folder).`);
+  };
+  $('[data-forgot-form] input').focus();
 }
 async function out(){ await sb.auth.signOut(); location.reload(); }
 
