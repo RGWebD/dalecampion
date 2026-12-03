@@ -41,7 +41,7 @@ ${sent ? `<p class="dok" role="status">${esc(sent)}</p>` : ''}
   $('[data-forgot-form]').onsubmit = async e => {
     e.preventDefault(); const em = new FormData(e.target).get('email').trim(); const b = $('button', e.target); b.disabled = true; b.textContent = 'Sending…';
     const {error} = await sb.auth.resetPasswordForEmail(em, {redirectTo: C.siteUrl + 'reset.html'});
-    if (error){ forgotView(em, /rate|seconds|too many/i.test(error.message) ? 'Too many tries. Wait a minute, then try again.' : error.message); return; }
+    if (error){ forgotView(em, /rate|seconds|too many/i.test(error.message) ? 'Too many tries. Wait a minute, then try again.' : (/not authorized|smtp|sending|email/i.test(error.message) ? "The site couldn't send the email just now. Ask Reese to check the site's email settings." : error.message)); return; }
     forgotView(em, '', `If ${em} is on the roster, a reset link is on its way. Check the inbox (and the spam folder).`);
   };
   $('[data-forgot-form] input').focus();
