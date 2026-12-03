@@ -14,7 +14,12 @@ async function start(){
   if (!session) return loginView();
   const ok = must(await sb.rpc('is_admin'));
   if (!ok){ root.innerHTML = `<div class="wrap dlogin"><div class="dcard"><p class="kicker mono">Ranger station</p><h1>Not on the roster</h1><p class="sub">You're signed in as ${esc(session.user.email)}, but this account isn't allowed to edit the site.</p><button class="btn ghost" data-out>Sign out</button></div></div>`; $('[data-out]').onclick = out; return; }
-  S.user = session.user; await loadAll(); shell();
+  S.user = session.user; await loadAll();
+  const q = new URLSearchParams(location.search);
+  if (TABS.some(t => t[0] === q.get('tab'))) S.tab = q.get('tab');
+  if (q.get('album') && S.albums.some(a => a.id === q.get('album'))){ S.tab = 'upload'; S.preset = {albumId: q.get('album'), parkId: 'auto'}; }
+  if (q.toString()) history.replaceState(null, '', location.pathname);
+  shell();
 }
 function loginView(msg){
   root.innerHTML = `<div class="wrap dlogin"><div class="dcard"><div class="dl-sign" aria-hidden="true"><b>RANGER STATION</b><span class="mono">Authorized personnel only</span></div>
@@ -41,6 +46,7 @@ async function loadAll(){
     sb.from('park_visits').select('*').order('visited_on'),
     sb.from('site').select('*').eq('id', 1).single(),
     sb.from('admin_emails').select('*')]);
+  const tr = await sb.from('trips').select('*').order('start_date', {ascending: true, nullsFirst: false}); S.trips = tr.data || [];
   S.photos = must(ph); S.albums = must(al); S.ap = must(ap); S.parks = must(pk); S.visits = must(vs); S.site = must(st); S.admins = must(ad);
 }
 const P = id => S.photos.find(p => p.id === id);
@@ -48,7 +54,7 @@ const albumPhotos = aid => S.ap.filter(x => x.album_id === aid).sort((a, b) => a
 const photoAlbums = pid => S.ap.filter(x => x.photo_id === pid).map(x => S.albums.find(a => a.id === x.album_id)).filter(Boolean);
 
 /* ---------- shell ---------- */
-const TABS = [['upload', 'Pack it in', 'Upload'], ['library', 'Library', 'All photos'], ['albums', 'Albums', 'Trips'], ['parks', 'Parks', 'Passport'], ['settings', 'Settings', 'Site']];
+const TABS = [['upload', 'Pack it in', 'Upload'], ['library', 'Library', 'All photos'], ['albums', 'Albums', 'Trips'], ['parks', 'Parks', 'Passport'], ['trips', 'Trips', 'Planner'], ['settings', 'Settings', 'Site']];
 function shell(){
   root.innerHTML = `<div class="dtop"><div class="wrap dtop-in"><div><p class="kicker mono">Ranger station · ${esc(S.user.email)}</p><h1>Hi, ${esc((S.site.title || 'Dale').split(' ')[0])}.</h1></div><div class="dtop-acts"><a class="btn ghost sm" href="index.html" target="_blank" rel="noopener">View the site ↗</a><button class="btn ghost sm" data-out>Sign out</button></div></div>
 <div class="wrap"><div class="dtabs" role="tablist" aria-label="Dashboard sections">${TABS.map(([k, n, s]) => `<button role="tab" class="dtab" data-tab="${k}" aria-selected="${S.tab === k}"><b>${n}</b><small>${s}</small></button>`).join('')}</div></div></div><div class="wrap dbody" id="dbody" role="tabpanel"></div>`;
@@ -56,7 +62,7 @@ function shell(){
   $$('.dtab').forEach(b => b.onclick = () => tab(b.dataset.tab));
   tab(S.tab);
 }
-function tab(k){ S.tab = k; $$('.dtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === k))); ({upload: uploadTab, library: libraryTab, albums: albumsTab, parks: parksTab, settings: settingsTab})[k]($('#dbody')); }
+function tab(k){ S.tab = k; $$('.dtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === k))); ({upload: uploadTab, library: libraryTab, albums: albumsTab, parks: parksTab, trips: tripsTab, settings: settingsTab})[k]($('#dbody')); }
 const opt = (v, n, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(n)}</option>`;
 const parkOpts = (sel, {auto} = {}) => (auto ? opt('auto', 'Match from GPS automatically', sel === 'auto') : '') + opt('', 'No park', !sel) + ['national', 'state', 'other'].map(k => { const ps = S.parks.filter(p => p.kind === k); return ps.length ? `<optgroup label="${k === 'national' ? 'National parks' : k === 'state' ? 'State parks' : 'Other places'}">${ps.map(p => opt(p.id, p.name, p.id === sel)).join('')}</optgroup>` : ''; }).join('');
 const albumOpts = (sel, {none = 'No album', create} = {}) => opt('', none, !sel) + (create ? opt('__new', '+ New album…', sel === '__new') : '') + S.albums.map(a => opt(a.id, a.title + (a.visibility !== 'public' ? ` (${a.visibility})` : ''), a.id === sel)).join('');
@@ -401,7 +407,7 @@ function parksTab(el){
     ul.innerHTML = S.parks.filter(p => (!q || (p.name + ' ' + p.states).toLowerCase().includes(q)) && (f === 'all' || (f === 'v' && first(p.id)) || (f === 'n' && !first(p.id)) || (f === 'custom' && p.is_custom))).map(p => {
       const vs = S.visits.filter(v => v.park_id === p.id).sort((a, b) => a.visited_on < b.visited_on ? -1 : 1); const n = S.photos.filter(x => x.park_id === p.id).length;
       return `<li data-id="${p.id}" class="${vs.length ? 'v' : ''}"><div class="dp-h"><span class="ck" aria-hidden="true">✓</span><div><b>${esc(p.name)}</b><small class="mono">${esc(p.states || '')} · ${p.kind}${p.is_custom ? ' · added by you' : ''} · ${n} photos</small></div>
-<div class="dp-a">${vs.length ? '' : `<input type="date" data-vd value="${new Date().toISOString().slice(0, 10)}" aria-label="Visit date"><button class="btn sign sm" data-stamp>Stamp it</button>`}<button class="btn ghost sm" data-up>Upload photos</button><button class="btn ghost sm" data-att>Attach from library</button><a class="btn ghost sm" href="park.html?p=${esc(p.code)}" target="_blank" rel="noopener">Page ↗</a>${p.is_custom ? '<button class="btn ghost sm danger" data-delpark>Remove park</button>' : ''}</div></div>
+<div class="dp-a">${vs.length ? '' : `<input type="date" data-vd value="${new Date().toISOString().slice(0, 10)}" aria-label="Visit date"><button class="btn sign sm" data-stamp>Stamp it</button>`}<button class="btn ghost sm" data-up>Upload photos</button><button class="btn ghost sm" data-att>Attach from library</button><a class="btn ghost sm" href="park.html?p=${esc(p.code)}" target="_blank" rel="noopener">Page ↗</a><button class="btn ghost sm" data-links>Links</button>${p.is_custom ? '<button class="btn ghost sm danger" data-delpark>Remove park</button>' : ''}</div></div>
 ${vs.map(v => `<div class="dp-v" data-vid="${v.id}"><span class="mono">Visit</span><input type="date" value="${v.visited_on}" data-vdate aria-label="Visit date"><input type="text" value="${esc(v.note || '')}" data-vnote placeholder="Note (optional)" aria-label="Visit note"><button class="btn ghost sm" data-vsave>Save</button><button class="btn ghost sm danger" data-vdel>Remove</button>${v.is_sample ? '<span class="vis">sample</span>' : ''}</div>`).join('')}
 ${vs.length ? '<button class="linkbtn" data-again>+ Another visit</button>' : ''}</li>`; }).join('');
   }
@@ -416,6 +422,7 @@ ${vs.length ? '<button class="linkbtn" data-again>+ Another visit</button>' : ''
     if (vrow && e.target.closest('[data-vsave]')){ const up = {visited_on: $('[data-vdate]', vrow).value, note: $('[data-vnote]', vrow).value.trim() || null}; must(await sb.from('park_visits').update(up).eq('id', vrow.dataset.vid)); Object.assign(S.visits.find(v => v.id === vrow.dataset.vid), up); toast('Visit saved.'); }
     if (vrow && e.target.closest('[data-vdel]')){ if (!confirm('Remove this visit?')) return; must(await sb.from('park_visits').delete().eq('id', vrow.dataset.vid)); S.visits = S.visits.filter(v => v.id !== vrow.dataset.vid); draw(); }
     if (e.target.closest('[data-up]')){ S.preset = {parkId: pid}; tab('upload'); }
+    if (e.target.closest('[data-links]')) editLinks(park, draw);
     if (e.target.closest('[data-att]')) picker({title: 'Attach photos to ' + park.name, exclude: new Set(S.photos.filter(p => p.park_id === pid).map(p => p.id)), onPick: async ids => { must(await sb.from('photos').update({park_id: pid}).in('id', ids)); ids.forEach(id => P(id).park_id = pid); toast(ids.length + ' photos attached.'); draw(); }});
     if (e.target.closest('[data-delpark]')){ if (!confirm('Remove ' + park.name + ' from the roadmap? Its photos stay.')) return; must(await sb.from('parks').delete().eq('id', pid)); S.parks = S.parks.filter(p => p.id !== pid); S.visits = S.visits.filter(v => v.park_id !== pid); S.photos.forEach(p => { if (p.park_id === pid) p.park_id = null; }); draw(); }
   };
@@ -423,15 +430,40 @@ ${vs.length ? '<button class="linkbtn" data-again>+ Another visit</button>' : ''
     const m = modal(`<h2>Add a park</h2><p class="sub">State parks, national monuments, a favorite campground: anything you want on the roadmap. Tap the map to drop the pin.</p>
 <form class="dform" data-np><label>Name<input type="text" name="name" required placeholder="e.g. Smith Rock State Park"></label><div class="row3"><label>Type<select name="kind">${opt('state', 'State park')}${opt('national', 'National park')}${opt('other', 'Other place')}</select></label><label>State<input type="text" name="states" maxlength="20" placeholder="OR"></label><label>Short name<input type="text" name="short_name" placeholder="Smith Rock"></label></div>
 <div class="minimap" data-mm></div><div class="row2"><label>Latitude<input type="number" step="any" name="lat" required></label><label>Longitude<input type="number" step="any" name="lng" required></label></div>
+<label>Official website <small>optional</small><input type="url" name="website" placeholder="https://stateparks.oregon.gov/…"></label><label>Google Maps link <small>optional: paste the park's Google Maps share link. Leave blank to search by name.</small><input type="url" name="maps_url" placeholder="https://maps.app.goo.gl/…"></label>
 <div class="dbar"><button class="btn sign" type="submit">Add to the roadmap</button></div></form>`, {label: 'Add a park'});
     const f = $('[data-np]', m.el);
     setTimeout(() => { if (!window.L) return; const mp = DC.baseMap($('[data-mm]', m.el)); mp.setView([45.5, -120.5], 6); let mk;
       mp.on('click', e => { f.lat.value = e.latlng.lat.toFixed(5); f.lng.value = e.latlng.lng.toFixed(5); if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(mp); }); }, 60);
     f.onsubmit = async e => { e.preventDefault(); const fd = new FormData(f);
-      const row = {name: fd.get('name').trim(), short_name: fd.get('short_name').trim() || null, kind: fd.get('kind'), states: fd.get('states').trim().toUpperCase() || null, lat: +fd.get('lat'), lng: +fd.get('lng'), is_custom: true, code: slugify(fd.get('name')).slice(0, 40) + '-' + Math.random().toString(36).slice(2, 5)};
+      const row = {name: fd.get('name').trim(), short_name: fd.get('short_name').trim() || null, kind: fd.get('kind'), states: fd.get('states').trim().toUpperCase() || null, lat: +fd.get('lat'), lng: +fd.get('lng'), website: (fd.get('website') || '').trim() || null, maps_url: (fd.get('maps_url') || '').trim() || null, is_custom: true, code: slugify(fd.get('name')).slice(0, 40) + '-' + Math.random().toString(36).slice(2, 5)};
       const p = must(await sb.from('parks').insert(row).select('*').single()); S.parks.push(p); S.parks.sort((a, b) => a.name.localeCompare(b.name)); m.close(); toast(p.name + ' is on the roadmap.'); draw(); };
   };
   draw();
+}
+
+function editLinks(park, after){
+  const L = DC.parkLinks(park);
+  const m = modal(`<h2>Links for ${esc(park.name)}</h2><p class="sub">These show when someone taps the park's pin on the map, and on its park page.</p>
+<form class="dform" data-lf><label>Official website <small>${park.kind === 'national' && !park.is_custom ? 'filled in from the National Park Service' : 'optional'}</small><input type="url" name="website" value="${esc(park.website || '')}" placeholder="https://…"></label>
+<label>Google Maps link <small>paste a Google Maps share link, or leave blank to search “${esc(DC.gq(park))}”</small><input type="url" name="maps_url" value="${esc(park.maps_url || '')}" placeholder="https://maps.app.goo.gl/…"></label>
+<p class="sub small">Right now the Maps button opens: <a href="${esc(L.maps)}" target="_blank" rel="noopener">${esc(L.maps.length > 70 ? L.maps.slice(0, 70) + '…' : L.maps)}</a></p>
+<div class="dbar"><button class="btn sign" type="submit">Save links</button></div></form>`, {label: 'Park links'});
+  $('[data-lf]', m.el).onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
+    const up = {website: fd.get('website').trim() || null, maps_url: fd.get('maps_url').trim() || null};
+    must(await sb.from('parks').update(up).eq('id', park.id)); Object.assign(park, up); m.close(); toast('Links saved.'); after && after(); };
+}
+
+/* ---------- Trips tab ---------- */
+function tripsTab(el){
+  const today = new Date().toISOString().slice(0, 10), PN = id => (S.parks.find(p => p.id === id) || {}).short_name || (S.parks.find(p => p.id === id) || {}).name || '?';
+  el.innerHTML = `<section class="dcard"><div class="lib-top"><div><p class="kicker mono">Road trips</p><h2>${S.trips.length} trip${S.trips.length === 1 ? '' : 's'}</h2><p class="sub">Plan on the map: pick parks, sort them, see the miles, then save. Mark a trip public to show it on the site.</p></div><a class="btn sign" href="trips.html#planner">Open the planner ▸</a></div>
+<div class="alist">${S.trips.map(t => `<div class="arow trow" data-id="${t.id}"><span class="noimg tico" aria-hidden="true">${(t.park_ids || []).length}</span><span><b>${esc(t.title)}</b><small class="mono">${esc(DC.frange(t.start_date, t.end_date) || 'no dates')} · ${t.status === 'done' ? 'done' : t.end_date && t.end_date < today ? 'past' : 'planned'} · <span class="vis">${t.visibility}</span>${t.miles ? ' · ~' + Math.round(t.miles).toLocaleString() + ' mi' : ''}</small><small>${esc((t.park_ids || []).map(PN).join(' → '))}</small></span>
+<span class="tacts"><a class="btn ghost sm" href="trips.html?trip=${t.id}">Open</a><button class="btn ghost sm" data-vis>${t.visibility === 'public' ? 'Make private' : 'Make public'}</button><button class="btn ghost sm danger" data-del>Delete</button></span></div>`).join('') || '<p class="sub">No trips yet.</p>'}</div></section>`;
+  el.onclick = async e => { const row = e.target.closest('.trow'); if (!row) return; const t = S.trips.find(x => x.id === row.dataset.id);
+    if (e.target.closest('[data-vis]')){ const v = t.visibility === 'public' ? 'private' : 'public'; must(await sb.from('trips').update({visibility: v}).eq('id', t.id)); t.visibility = v; toast(v === 'public' ? 'Trip is on the public Trips page.' : 'Trip is private now.'); tripsTab(el); }
+    if (e.target.closest('[data-del]')){ if (!confirm(`Delete "${t.title}"?`)) return; must(await sb.from('trips').delete().eq('id', t.id)); S.trips = S.trips.filter(x => x.id !== t.id); tripsTab(el); }
+  };
 }
 
 /* ---------- Settings tab ---------- */

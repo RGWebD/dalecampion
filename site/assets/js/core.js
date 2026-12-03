@@ -34,7 +34,7 @@ const data = {
   photos: () => once('photos', () => all(`photos?select=${PCOLS}&order=taken_at.desc.nullslast,created_at.desc`)),
   albums: () => once('albums', () => rest(`albums?select=${ACOLS}&visibility=eq.public&order=start_date.desc.nullslast,sort.asc`)),
   albumPhotos: () => once('ap', () => all('album_photos?select=album_id,photo_id,position&order=position.asc')),
-  parks: () => once('parks', () => rest('parks?select=id,code,name,short_name,states,lat,lng,kind,is_custom&order=name.asc')),
+  parks: () => once('parks', () => rest('parks?select=id,code,name,short_name,states,lat,lng,kind,is_custom,website,maps_url&order=name.asc')),
   visits: () => once('visits', () => rest('park_visits?select=id,park_id,visited_on,note,is_sample&order=visited_on.asc')),
   album: async slug => {
     const a = (await rest(`albums?select=${ACOLS}&slug=eq.${encodeURIComponent(slug)}`))[0];
@@ -42,6 +42,7 @@ const data = {
     const ap = await rest(`album_photos?select=position,photos(${PCOLS})&album_id=eq.${a.id}&order=position.asc`);
     return {album:a, photos: ap.map(x => x.photos).filter(Boolean)};
   },
+  trips: () => once('trips', () => rest('trips?select=*&order=start_date.asc.nullslast,created_at.desc')),
   albumByToken: async t => { const r = await rest('rpc/album_by_token', {method:'POST', body:{tok:t}}); return r ? {album:r.album, photos:r.photos} : null; }
 };
 
@@ -60,6 +61,10 @@ function frange(a, b){
   if (x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth()) return `${MONTHS[x.getMonth()]} ${x.getDate()}–${y.getDate()}, ${x.getFullYear()}`;
   return fdate(a) + ' – ' + fdate(b);
 }
+/* park links: official site + Google Maps (Dale can override either per park) */
+const gq = p => [p.name, (p.states || '').split(/[,\s]+/)[0]].filter(Boolean).join(', ');
+const parkLinks = p => ({site: p.website || '', maps: p.maps_url || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(gq(p))});
+const popLinks = (p, {trip=true}={}) => { const L = parkLinks(p); return `<div class="plinks">${L.site ? `<a href="${esc(L.site)}" target="_blank" rel="noopener">Official site ↗</a>` : ''}<a href="${esc(L.maps)}" target="_blank" rel="noopener">Google Maps ↗</a>${trip ? `<a href="trips.html?add=${encodeURIComponent(p.code)}">+ Add to a trip</a>` : ''}</div>`; };
 function hash(s){ let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 const BLAZES = ['#e8793a','#d9a443','#9cc3cf','#8ea889','#c0573a','#b9a6e0','#e6c27a'];
 const blaze = s => BLAZES[hash(s) % BLAZES.length];
@@ -310,6 +315,6 @@ function viewTabs(root, views, def, render){
   return {get: () => cur, set};
 }
 
-window.DC = Object.assign(window.DC || {}, {C, RM, $, $$, esc, url, rest, data, fdate, frange, hash, blaze, toast, share, copy, stamp, odo, whenSeen, tile, lightbox, modal, postcard, viewTabs, loadImg, PCOLS, ACOLS, MEDIA});
+window.DC = Object.assign(window.DC || {}, {C, RM, parkLinks, gq, popLinks, $, $$, esc, url, rest, data, fdate, frange, hash, blaze, toast, share, copy, stamp, odo, whenSeen, tile, lightbox, modal, postcard, viewTabs, loadImg, PCOLS, ACOLS, MEDIA});
 document.addEventListener('DOMContentLoaded', () => { chrome(); intro(); });
 })();

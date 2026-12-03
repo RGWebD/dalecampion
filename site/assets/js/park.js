@@ -13,6 +13,8 @@ $('[data-p=meta]').textContent = ['Park passport', park.kind === 'national' ? 'N
 $('[data-p=stamp]').innerHTML = DC.stamp(park, vs[0] && vs[0].visited_on, {big: true});
 if (!vs.length) $('[data-p=stamp]').style.color = 'rgba(243,234,215,.25)';
 $('[data-p=visits]').textContent = vs.length ? (vs.length === 1 ? `Stamped ${fdate(vs[0].visited_on)}.` : `Visited ${vs.length} times: ${vs.map(v => fdate(v.visited_on)).join(', ')}.`) + ` ${ph.length} photo${ph.length === 1 ? '' : 's'} from here.` : 'Not stamped yet. Still on the list.';
+const lk = DC.parkLinks(park);
+$('[data-p=links]').innerHTML = `${lk.site ? `<a class="btn ghost sm" href="${esc(lk.site)}" target="_blank" rel="noopener">Official park website ↗</a>` : ''}<a class="btn ghost sm" href="${esc(lk.maps)}" target="_blank" rel="noopener">Google Maps ↗</a><a class="btn ghost sm" href="trips.html?add=${encodeURIComponent(park.code)}">+ Add to a trip</a>`;
 const note = vs.map(v => v.note).filter(Boolean).join(' ');
 $('[data-p=note]').textContent = note; if (vs.some(v => v.is_sample)) $('[data-p=meta]').textContent += ' · Sample check-off';
 $$('[data-share]').forEach(b => b.onclick = () => b.dataset.share === 'copy' ? DC.copy(location.href) : DC.share({title: park.name, text: park.name + ' · photos by Dale Campion', link: location.href}));

@@ -2,7 +2,7 @@ import asyncio, sys, json
 from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8917/'
 TAG = sys.argv[2] if len(sys.argv) > 2 else 'r1'
-PAGES = [('index.html', 'home'), ('photos.html', 'photos'), ('photos.html?view=map', 'photomap'), ('photos.html?view=timeline', 'timeline'), ('albums.html', 'albums'), ('album.html?a=sample-mount-rainier', 'album'), ('parks.html', 'parks'), ('park.html?p=mora', 'park'), ('dashboard.html', 'dashlogin'), ('404.html', '404')]
+PAGES = [('index.html', 'home'), ('photos.html', 'photos'), ('photos.html?view=map', 'photomap'), ('photos.html?view=timeline', 'timeline'), ('albums.html', 'albums'), ('album.html?a=sample-mount-rainier', 'album'), ('parks.html', 'parks'), ('park.html?p=mora', 'park'), ('trips.html', 'trips'), ('trips.html?add=zion', 'tripsadd'), ('dashboard.html', 'dashlogin'), ('404.html', '404')]
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

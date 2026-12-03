@@ -78,10 +78,25 @@ def PAGES(g):
     park = f'''<section class="ahero parkhero"><div class="topo-bg" aria-hidden="true"></div><div class="wrap ahero-in">
 <div class="bigstamp" data-p="stamp"></div>
 <div class="ahero-copy"><p class="kicker mono" data-p="meta">Park passport</p><h1 data-p="name">Loading…</h1><p class="lede" data-p="visits"></p><p data-p="note" class="pnote"></p>
-<div class="share-row"><button class="btn sign sm" data-share="native">{I['share']} Share</button><button class="btn ghost sm" data-share="copy">Copy link</button><a class="btn ghost sm" href="parks.html">{I['map']} Back to the roadmap</a></div></div></div></section>
+<div class="share-row"><button class="btn sign sm" data-share="native">{I['share']} Share</button><button class="btn ghost sm" data-share="copy">Copy link</button><a class="btn ghost sm" href="parks.html">{I['map']} Back to the roadmap</a></div><div class="share-row plinks-row" data-p="links"></div></div></div></section>
 <section class="sec tools"><div class="wrap"><div class="vtabs" role="tablist" aria-label="How to view">{tabs_photos}</div><p class="mono count" data-count></p><div id="view" class="view"></div></div></section>
 <section class="sec"><div class="wrap"><div class="sec-h"><p class="kicker mono">Trailheads here</p><h2>Albums from this park</h2></div><div class="signs" data-albums="park"></div></div></section>'''
 
+    trips = phead('Road trips · Planner','Plan the next one','Pick the parks, put them in order, and see the drive. Tap a pin on the map or search the list. Then open the whole route in Google Maps.',('ROAD TRIP','Planner','NEXT STOP','Anywhere')) + f'''
+<section class="sec tripsec"><div class="wrap"><div class="sec-h row"><div><p class="kicker mono">On the calendar</p><h2>Trips</h2></div><button class="btn ghost sm" data-newtrip hidden>+ Start a new trip</button></div><div class="tripcards" data-trips><p class="mono">Loading trips…</p></div></div></section>
+<section class="sec planner" id="planner"><div class="wrap">
+<div class="sec-h"><p class="kicker mono" data-pl-kicker>Trip planner</p><h2 data-pl-title>Plan a trip</h2><p class="sub" data-pl-sub>Tap pins on the map or search below to add stops. Drag them into order, or let the planner sort them by the shortest hop to the next park.</p></div>
+<div class="pl-grid">
+<div class="pl-mapwrap"><div id="planmap" class="map" role="region" aria-label="Trip map: tap a park to add it"></div><p class="mono pl-note">Orange pins are stops. Tap any pin for its links.</p></div>
+<div class="pl-side">
+<label class="srch"><span class="sr">Add a park</span><input type="search" data-tq placeholder="Add a park: name or state…" autocomplete="off"></label>
+<ul class="pl-results" data-tr hidden></ul>
+<ol class="pl-stops" data-stops></ol>
+<div class="pl-tot" data-tot aria-live="polite"></div>
+<div class="pl-acts"><button class="btn ghost sm" data-opt>Shortest order</button><button class="btn ghost sm" data-rev>Reverse</button><button class="btn ghost sm" data-clear>Clear</button></div>
+<div class="pl-go" data-go></div>
+<div class="pl-save" data-save></div>
+</div></div></div></section>'''
     dash = '''<div id="dash" class="dash"><div class="wrap"><p class="mono">Loading the ranger station…</p></div></div>'''
 
     notfound = f'''<script>(function(){{var m=location.pathname.match(/\\/a\\/([a-z0-9-]+)\\/?$/);if(m)location.replace((location.hostname.endsWith('github.io')?'/dalecampion/':'/')+'album.html?a='+m[1]);}})()</script><section class="lost"><div class="topo-bg" aria-hidden="true"></div><div class="wrap lost-in">
@@ -96,6 +111,7 @@ def PAGES(g):
      dict(fn='album.html', title=f'Album · {T}', desc="A trip album from Dale Campion's photo journal.", body=album, active='albums', js=['vendor:leaflet.js','views','album'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='parks.html', title=f'National parks roadmap · {T}', desc="A map and checklist of all 63 U.S. national parks, with the ones Dale Campion has visited stamped, dated and linked to their photos.", body=parks, active='parks', js=['vendor:leaflet.js','views','parks'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='park.html', title=f'Park · {T}', desc="Photos and visit dates from one national park in Dale Campion's park passport.", body=park, active='parks', js=['vendor:leaflet.js','views','park'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
+     dict(fn='trips.html', title=f'Trip planner · {T}', desc="Plan a road trip through the national parks: pick parks on a map, sort them into the shortest order, see the driving miles and open the route in Google Maps.", body=trips, active='trips', js=['vendor:supabase.js','vendor:leaflet.js','views','trips'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='dashboard.html', title=f'Ranger station · {T}', desc="Dale's private dashboard.", body=dash, active='', js=['vendor:supabase.js','vendor:exifr.js','vendor:leaflet.js','views','dashboard'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css"><link rel="stylesheet" href="assets/css/dash.css?v='+g['V']+'">', robots='noindex,nofollow', bodycls='is-dash'),
      dict(fn='404.html', title=f'Trail closed · {T}', desc='This page is not on the map.', body=notfound, active='', js=[], robots='noindex', bodycls='is-404'),
     ]

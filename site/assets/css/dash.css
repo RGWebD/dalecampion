@@ -119,3 +119,8 @@
 .dmore[open] summary{margin-bottom:12px}
 .dmore>label{margin-bottom:14px}
 
+.trow{cursor:default;align-items:center}
+.trow small{display:block}
+.tico{display:grid!important;place-items:center;font:700 18px var(--mono);color:var(--cream);background:var(--ember)!important}
+.tacts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media(max-width:620px){.trow{grid-template-columns:48px minmax(0,1fr)!important}.tacts{grid-column:1/-1;justify-content:flex-start}}
