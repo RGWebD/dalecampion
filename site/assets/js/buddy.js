@@ -116,14 +116,16 @@ async function wikivoyage(a){
   const town = art.title.split('/')[0].replace(/ \(.*\)$/, '');
   const out = [];
   texts.join('\n').replace(/\{\{\s*(see|do|eat|drink|buy|listing)\s*\|([\s\S]*?)\}\}/gi, (m, type, body) => {
-    type = type.toLowerCase(); body = '|' + body; const name = wvField(body, 'name'); if (!name || name.length > 90) return m;
+    type = type.toLowerCase(); body = '|' + body; const name = wvField(body, 'name');
+    if (/fest\b|festival|annual|held (each|every|in)|every (year|spring|summer|fall|autumn|winter)|(early|mid|late)[- ](january|february|march|april|may|june|july|august|september|october|november|december)|\b(in|each|every) (january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(name + ' ' + wvField(body, 'content'))) return m; // dated events, not everyday stops if (!name || name.length > 90) return m;
     const lat = parseFloat(wvField(body, 'lat')), lng = parseFloat(wvField(body, 'long'));
     const content = wvField(body, 'content').slice(0, 300), addr = wvField(body, 'address'), web = wvField(body, 'url'), hours = wvField(body, 'hours'), price = wvField(body, 'price'), phone = wvField(body, 'phone');
-    const {cats, roles} = wvClassify(type, name + ' ' + content + ' ' + price);
+    let {cats, roles} = wvClassify(type, name + ' ' + content + ' ' + price); let pen = 0;
+    if (/city hall|courthouse|building|church|temple|cathedral|chapel|synagogue|office|tower|bank|stadium|ballpark|baseball|arena|\bcamp\b|conference|retreat|cemetery/i.test(name) && !/museum|garden|gallery/i.test(name + ' ' + content)){ roles = ['see']; pen = 2.2; }
     const has = isFinite(lat) && isFinite(lng) && Math.abs(lat) > .1;
     out.push({key: 'wv:' + DC.hash(art.title + name), src: 'wv', name, cats, roles, lat: has ? lat : center.lat, lng: has ? lng : center.lng, approx: !has,
       addr: addr ? addr + (addr.includes(town) ? '' : ', ' + town) : (has ? '' : town), web: /^https?:/.test(web) ? web : '', hours: hours.slice(0, 120), fee: price.slice(0, 120), phone: phone.slice(0, 40),
-      blurb: content, wiki: url, q: 3.4 + (content.length > 60 ? .6 : 0) + (has ? .4 : 0)});
+      blurb: content, wiki: url, q: 3.4 + (content.length > 60 ? .6 : 0) + (has ? .4 : 0) - pen});
     return m;
   });
   return out;
@@ -185,6 +187,7 @@ const WSKIP = /\b(city|town|village|unincorporated|census-designated|county|scho
 function wikiToPlace(p){
   const d = (p.description || '').toLowerCase(), title = p.title; if (!p.coordinates) return null;
   if (WSKIP.test(d) && !/park|museum|historic district|spring|preserve|garden|trail/.test(d)) return null;
+  if (/building|courthouse|city hall|church|temple|cathedral|synagogue|mosque|office|bank|apartment|hotel|ballpark|baseball|football|basketball|soccer|summer camp|camp in|prison|jail|factory|plant|power station|dam\b|mall|shopping center|post office|armory|school/.test(d) && !/museum|park|garden|spring|historic site|landmark/.test(d)) return null;
   const c = new Set(), roles = new Set();
   if (/state park|national park|national forest|wildlife|refuge|preserve|reserve/.test(d)){ c.add('outdoor'); c.add('trails'); c.add('wildlife'); roles.add('walk'); roles.add('adventure'); }
   if (/spring/.test(d) || /spring/i.test(title)){ c.add('water'); roles.add('spring'); }
@@ -427,6 +430,7 @@ function candidates(roles, used, near, radius, rainy){
     .map(p => { const rIdx = Math.min(...(p.roles || []).filter(r => roles.includes(r)).map(r => roles.indexOf(r)));
       let s = (p.q || 0) + (p.src === 'curated' ? 2.5 : 0) + (p.vibes && p.vibes.includes(vibe) ? 2 : 0) + (p.img ? .6 : 0) - rIdx * .5 + (p.season && p.season.includes(seasonNow()) ? .8 : 0);
       if (near) s -= hav(near, p) / 6; else s -= (p.mi || 0) / 10;
+      if (!roles.includes('datenight') && (p.roles || []).includes('datenight') && vibe !== 'adventurous') s -= 4; // save the special dinner spot for dinner
       return {p, s}; }).sort((a, b) => b.s - a.s);
 }
 function pick(roles, used, near, radius, rainy){
@@ -484,7 +488,7 @@ ${Object.entries(d.slots).map(([slot, stops]) => `<div class="tk-slot"><div clas
 <div class="tk-txt"><span class="tk-role mono">${esc(ROLE_LABEL[s.role] || '')}</span><h4>${esc(s.name)}</h4>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}${s.hours ? `<p class="mono small">Hours: ${esc(s.hours)}</p>` : ''}
 <div class="tk-acts"><a href="${esc(s.maps)}" target="_blank" rel="noopener">Directions ▸</a>${s.web ? `<a href="${esc(s.web)}" target="_blank" rel="noopener">Website ▸</a>` : ''}${readOnly ? '' : `<button type="button" data-t="swap">↻ Another idea</button><button type="button" data-t="drop" aria-label="Remove ${esc(s.name)}">✕ Remove</button>`}</div></div></div></li>`; }).join('') || '<li class="tk-none mono">Free time. Nothing nearby fit, so this one is yours.</li>'}</ol></div>`).join('')}</div>`; }).join('');
   out.innerHTML = `<div class="tk"><div class="tk-top"><div><p class="mono tk-k">Admit two · ${esc({romantic: 'Romantic', adventurous: 'Adventurous', relaxed: 'Relaxed'}[plan.vibe] || '')} · ${plan.days.length > 1 ? 'Weekend' : 'Day trip'}</p>
-${readOnly ? `<h3>${esc(plan.title)}</h3>` : `<label class="sr" for="tk-title">Plan name</label><input id="tk-title" class="tk-title" value="${esc(plan.title)}" maxlength="120">`}
+${readOnly ? `<h3>${esc(plan.title)}</h3>` : `<label class="sr" for="tk-title">Plan name</label><textarea id="tk-title" class="tk-title" rows="2" maxlength="120">${esc(plan.title)}</textarea>`}
 <p class="mono tk-sub">${esc(plan.area)} · ${all.length} stops · about ${Math.round(totalMi)} miles round trip</p></div><div class="tk-punch" aria-hidden="true">No. ${String(DC.hash(plan.title) % 9000 + 1000)}</div></div>
 ${dayHtml}
 <div class="tk-foot">${readOnly ? '' : `<button class="btn sign" data-t="save">${plan.id ? 'Update this trip ticket' : 'Save to our trip tickets'}</button><button class="btn ghost" data-t="again">↻ Shuffle the whole plan</button>`}
