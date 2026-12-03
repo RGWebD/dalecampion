@@ -4,7 +4,7 @@ PICKS = {
 'west-cascades-byway':[0, 1],'oregon-coast-101':[0,3,4],'crater-lake-rim':[6,9,1],'lolo-pass-us12':[4,6,2],'ponderosa-pine-byway':[0],'salmon-river-byway':[0],
 'sawtooth-byway':[0, 1],'payette-river-byway':[0,2,3],'selkirk-loop':[0,2,3],'chuckanut-drive':[0,9,1],'mount-baker-highway':[0,1,8],'big-sur-hwy1':[1,2,6],
 'serpent-to-the-sea':[0],'avenue-of-the-giants':[0,1,7],'angeles-crest':[0,1,7],'tioga-road':[4,7,9],'generals-highway':[0,2,7],'lassen-park-highway':[0,5,2],
-'beartooth-highway':[0,1,6],'chief-joseph-byway':[1,3,7],'going-to-the-sun':[1,2,7],'trail-ridge-road':[0,5,7],'million-dollar-highway':[0,1,4],'san-juan-skyway':[0,5,6],
+'beartooth-highway':[1,6,0],'chief-joseph-byway':[1,3,7],'going-to-the-sun':[1,2,7],'trail-ridge-road':[0,5,7],'million-dollar-highway':[0,1,4],'san-juan-skyway':[0,5,6],
 'independence-pass':[0,8,4],'mount-blue-sky':[1,3,7],'pikes-peak-highway':[1,4,5],'needles-highway':[3,4,5],'iron-mountain-road':[1,6,8],'spearfish-canyon':[1,4,0],
 'bighorn-byway':[0],'teton-pass':[0, 4],'utah-scenic-byway-12':[4,1,6],'zion-mount-carmel':[1,2,0],'coronado-trail':[5, 3, 7],'arizona-89a':[1,2,9],
 'oatman-route-66':[0,7,4],'enchanted-circle':[2,4,3],'loneliest-road':[0,5,4],'texas-fm-170':[1,3,4],'twisted-sisters':[],'moki-dugway':[1,0,4],

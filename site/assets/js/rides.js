@@ -120,7 +120,8 @@ $('[data-sg-loc]').onclick = async () => { $('[data-sg-at]').textContent = 'Find
 $('[data-sg-home]').onclick = () => setOrigin(Object.assign({}, M.HOME));
 $('[data-sg-pick]').onclick = () => { ensureSgMap(); picking = true; $('#sgmap').classList.add('picking'); $('[data-sg-at]').textContent = 'Tap the map where you will be.'; sgmap.invalidateSize(); $('#sgmap').scrollIntoView({behavior: DC.RM ? 'auto' : 'smooth', block: 'center'}); };
 $('[data-sg-park]').onchange = e => { const p = natl.find(x => x.code === e.target.value); if (p) setOrigin({lat: p.lat, lng: p.lng, name: p.name}); };
-if (Q.get('near')){ SG.q.value = Q.get('near'); SG.requestSubmit ? SG.requestSubmit() : SG.onsubmit(new Event('submit')); }
+if (Q.get('near')){ const m = Q.get('near').match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/); const place = Q.get('place') || '';
+  if (m){ SG.q.value = place; setOrigin({lat: +m[1], lng: +m[2], name: place || 'that spot'}); } else { SG.q.value = Q.get('near'); SG.requestSubmit ? SG.requestSubmit() : SG.onsubmit(new Event('submit')); } }
 
 /* ---------- patch wall ---------- */
 function drawPatches(){ const earned = R.filter(r => T.ridden.has(r.id)); const rest = R.filter(r => !T.ridden.has(r.id));

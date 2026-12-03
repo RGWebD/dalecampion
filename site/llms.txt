@@ -8,6 +8,7 @@
 - [Albums](https://rgwebd.github.io/dalecampion/albums.html): one album per trip, each with a story layout.
 - [Parks roadmap](https://rgwebd.github.io/dalecampion/parks.html): map and checklist of all 63 U.S. national parks plus parks Dale adds; visited parks show a dated passport stamp, and a route line connects them in visit order.
 - [Travel Buddy](https://rgwebd.github.io/dalecampion/buddy.html): things to do around High Springs, Florida and any destination: springs, trails, restaurants, antiques, scenic drives and wildlife on a map, filtered by mood, plus a day or weekend adventure planner (romantic, adventurous or relaxed), a surprise day-trip picker and seasonal picks. Place data from OpenStreetMap and Wikipedia; weather from Open-Meteo.
+- [Motorcycle rides](https://rgwebd.github.io/dalecampion/rides.html): a rider's road atlas of 80 of the best motorcycle roads in the U.S. (heavy on the Pacific Northwest, the Rockies, the Appalachians and Florida near High Springs), each traced on a map with miles, estimated ride time, a 1-5 twistiness score, elevation profile, usual open months and closures, nearby national parks, credited photos and sources. Includes a "Suggest a ride" finder by place, a patch wall and Dale's rider log. One page per ride: ride-<id>.html.
 
 ## Notes
 - Sample albums labeled "Sample" use credited, freely licensed photos from Wikimedia Commons until Dale's own photos replace them.
