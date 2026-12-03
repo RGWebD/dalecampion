@@ -12,4 +12,5 @@ PICKS = {
 'back-of-the-dragon':[3,7,8],'georgia-triangle':[0,3,9],'newfound-gap-road':[0,2,7],'foothills-parkway':[1,8,9],'kancamagus-highway':[0,3,2],'mount-washington-auto-road':[0,7,9],
 'vermont-route-100':[0,1,7],'acadia-park-loop':[0,3,7],'upper-delaware-byway':[3,2,8],'pig-trail':[0,1,4],'talimena-drive':[1,5,6],'natchez-trace':[0,1,4],
 'tunnel-of-trees':[0, 1],'seward-highway':[5,0,9],'dalton-highway':[0,3,4],
+'old-florida-heritage':[3,6,0],'florida-black-bear-byway':[1,4,2],'big-bend-coastal':[6,1],'overseas-highway':[0,1],'a1a-coastal-byway':[0,3,7],
 }

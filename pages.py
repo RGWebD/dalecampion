@@ -104,8 +104,9 @@ def PAGES(g):
 <div><p class="kicker mono">Error 404 · Trail closed</p><h1>This path washed out.</h1><p class="lede">The page you were looking for isn't on the map anymore. Head back to the trailhead and pick another route.</p><div class="ctas"><a class="btn sign" href="index.html">Back to the trailhead ▸</a><a class="btn ghost" href="photos.html">All photos</a></div></div></div></section>'''
 
     from pages_buddy import buddy_page
+    from pages_moto import moto_pages
     T = 'Dale Campion'
-    return [
+    return moto_pages(g) + [
      dict(fn='index.html', title="Dale Campion · Photos from the national parks and the Pacific Northwest", desc=g['DESC'], body=index, active='home', js=['views','home'], bodycls='home'),
      dict(fn='photos.html', title=f'All photos · {T}', desc="Every photo from Dale Campion's trips, as a masonry grid, a full-screen slideshow, a GPS map or a timeline.", body=photos, active='photos', js=['vendor:leaflet.js','views','photos'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='albums.html', title=f'Albums and trips · {T}', desc="Dale Campion's trip albums from national parks, mountains and the Pacific Northwest.", body=albums, active='albums', js=['views','albums']),
