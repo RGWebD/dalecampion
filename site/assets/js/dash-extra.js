@@ -100,8 +100,9 @@ async function editor(el, pid){
 <span class="ql-formats"><select class="ql-header" aria-label="Text style"><option selected></option><option value="2"></option><option value="3"></option></select></span>
 <span class="ql-formats"><button class="ql-bold" aria-label="Bold"></button><button class="ql-italic" aria-label="Italic"></button><button class="ql-underline" aria-label="Underline"></button></span>
 <span class="ql-formats"><button class="ql-list" value="bullet" aria-label="Bullet list"></button><button class="ql-blockquote" aria-label="Quote"></button><button class="ql-link" aria-label="Link"></button></span>
+<span class="ql-formats"><button class="ql-clean" aria-label="Clear formatting"></button></span>
 <span class="ql-formats"><button type="button" class="jt-media" data-ins-photo>🖼 Add photo</button><button type="button" class="jt-media" data-ins-video>▶ Add video clip</button></span>
-<span class="ql-formats"><button class="ql-clean" aria-label="Clear formatting"></button></span></div>
+</div>
 <div id="jeditor" class="jed-body"></div></div>
 <aside class="jed-side">
 <p class="kicker mono">Publishing</p>

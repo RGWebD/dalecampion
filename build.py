@@ -4,7 +4,7 @@ import os, json, html
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(ROOT, 'site')
 BASE = 'https://rgwebd.github.io/dalecampion/'
-V = '20261203s2'
+V = '20261203s3'
 NAME = 'Dale Campion'
 DESC = "Dale Campion's photo journal: national parks, mountains and road trips across the Pacific Northwest and beyond, with a map of every park he has visited."
 

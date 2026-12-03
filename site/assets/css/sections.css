@@ -229,3 +229,4 @@ body.sec-overseas{--night:#0f1626}
   .intl-pass{width:min(78%,250px)}
 }
 @media(max-width:620px){.pb-cover{gap:12px;padding:14px 12px}.pb-cover .mono{font-size:10px;letter-spacing:.14em}.pb-cover b{font-size:24px}.pb-cover svg{width:40px}}
+.amp{font-family:var(--body);font-weight:600}

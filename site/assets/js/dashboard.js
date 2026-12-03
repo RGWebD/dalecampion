@@ -478,7 +478,7 @@ function tripsTab(el){
 function settingsTab(el){
   const used = S.photos.reduce((s, p) => s + (+p.bytes_total || 0), 0), cap = 1024 ** 3, pct = Math.min(100, used / cap * 100);
   const samples = {p: S.photos.filter(p => p.is_sample).length, a: S.albums.filter(a => a.is_sample).length, v: S.visits.filter(v => v.is_sample).length};
-  el.innerHTML = `<div class="dgrid2"><section class="dcard"><p class="kicker mono">The site</p><h2>Name &amp; headline</h2>
+  el.innerHTML = `<div class="dgrid2"><section class="dcard"><p class="kicker mono">The site</p><h2>Name <span class="amp">&amp;</span> headline</h2>
 <form class="dform" data-sf><label>Site name<input type="text" name="title" value="${esc(S.site.title || '')}"></label><label>Tagline <small>under the big headline on the home page</small><input type="text" name="tagline" value="${esc(S.site.tagline || '')}"></label>
 <label class="ck"><input type="checkbox" name="keep_originals" ${S.site.keep_originals !== false ? 'checked' : ''}> Keep full-size originals when uploading (default)</label>
 <div class="dbar"><button class="btn sign" type="submit">Save</button></div></form>
