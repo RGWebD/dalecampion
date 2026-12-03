@@ -525,3 +525,7 @@ input[type=url]{font:inherit;color:var(--cream);background:rgba(243,234,215,.06)
 .pop .plinks a[href^="park.html"]{text-decoration:none}
 @media(max-width:980px){.pl-grid{grid-template-columns:1fr}.pl-mapwrap{position:static}.pl-mapwrap .map{height:56vh}}
 @media(max-width:620px){.fin-r{grid-template-columns:1fr}.pl-form .row2{grid-template-columns:1fr 1fr}.tcard h3{font-size:22px}}
+/* nav fit with the Rides tab (7 links) */
+.nav a,.ranger{white-space:nowrap}
+@media(max-width:1240px){.nav a{padding:10px 10px;font-size:14.5px}.brand small{display:none}}
+@media(max-width:1060px){.nav,.ranger{display:none}.menu-btn{display:flex}.brand small{display:none}}
