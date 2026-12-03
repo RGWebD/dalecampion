@@ -20,3 +20,9 @@ Remove a test login: `delete from auth.users where email = 'testadmin@dalecampio
 
 ## Custom domain
 Add `site/CNAME` containing `dalecampion.com` only after the domain is registered and DNS points at GitHub Pages, then update `siteUrl` in `site/assets/config.js`, `BASE` in `build.py`, and `robots.txt`/`llms.txt`.
+
+## Password reset emails
+The dashboard's "Forgot password?" button calls `resetPasswordForEmail` with `redirectTo = <site>/reset.html`.
+For the emails to reach anyone outside the Supabase team, set custom SMTP (Auth → Emails → SMTP Settings),
+and add `https://rgwebd.github.io/dalecampion/reset.html` (and `https://rgwebd.github.io/dalecampion/**`) under
+Auth → URL Configuration → Redirect URLs, with Site URL `https://rgwebd.github.io/dalecampion/`.
