@@ -4,7 +4,7 @@ import os, json, html
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(ROOT, 'site')
 BASE = 'https://rgwebd.github.io/dalecampion/'
-V = '20261203m1'
+V = '20261203s1'
 NAME = 'Dale Campion'
 DESC = "Dale Campion's photo journal: national parks, mountains and road trips across the Pacific Northwest and beyond, with a map of every park he has visited."
 
@@ -21,7 +21,7 @@ ICONS = {
  'lock': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
 }
 
-NAV = [('index.html','Home','home'),('photos.html','Photos','photos'),('albums.html','Albums','albums'),('parks.html','Parks','parks'),('trips.html','Trips','trips'),('buddy.html','Travel Buddy','buddy'),('rides.html','Rides','rides')]
+NAV = [('index.html','Home','home'),('__sections__','Sections','sections'),('photos.html','Photos','photos'),('albums.html','Albums','albums'),('parks.html','Parks','parks'),('trips.html','Trips','trips'),('buddy.html','Travel Buddy','buddy'),('rides.html','Rides','rides')]
 
 def head(title, desc, path, og=None, extra='', robots='index,follow'):
     url = BASE + ('' if path == 'index.html' else path)
@@ -39,7 +39,16 @@ def head(title, desc, path, og=None, extra='', robots='index,follow'):
 </head>'''
 
 def header(active):
-    links = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if k==active else ""}>{n}</a>' for h,n,k in NAV)
+    def link(h, n, k):
+        if h == '__sections__':
+            cur = ' aria-current="page"' if active in ('sections', 'journal') else ''
+            return (f'<div class="navdrop" data-navdrop><button type="button" class="navdrop-b" aria-expanded="false" aria-haspopup="true"{cur}>Sections <span aria-hidden="true">▾</span></button>'
+                    '<div class="navdrop-m" hidden><p class="mono">The journal in three parts</p><a href="section.html?s=national-park-trips" data-sec="national-park-trips"><i class="si si-passport" aria-hidden="true"></i><span><b>National Park Trips</b><small>Park passport</small></span></a>'
+                    '<a href="section.html?s=family" data-sec="family"><i class="si si-scrapbook" aria-hidden="true"></i><span><b>Family</b><small>Scrapbook &amp; slide night</small></span></a>'
+                    '<a href="section.html?s=europe-overseas" data-sec="europe-overseas"><i class="si si-overseas" aria-hidden="true"></i><span><b>Europe &amp; Overseas</b><small>World map &amp; boarding passes</small></span></a>'
+                    '<a class="navdrop-j" href="journal.html"><i class="si si-journal" aria-hidden="true"></i><span><b>Journal</b><small>All blog posts</small></span></a></div></div>')
+        return f'<a href="{h}"{" aria-current=\"page\"" if k==active else ""}>{n}</a>'
+    links = ''.join(link(h, n, k) for h,n,k in NAV)
     return f'''<a class="skip" href="#main">Skip to content</a>
 <div class="trailbar" aria-hidden="true"><i></i><b></b></div>
 <header class="hdr"><div class="hdr-in">

@@ -105,8 +105,9 @@ def PAGES(g):
 
     from pages_buddy import buddy_page
     from pages_moto import moto_pages
+    from pages_sections import section_pages
     T = 'Dale Campion'
-    return moto_pages(g) + [
+    return moto_pages(g) + section_pages(g) + [
      dict(fn='index.html', title="Dale Campion · Photos from the national parks and the Pacific Northwest", desc=g['DESC'], body=index, active='home', js=['views','home'], bodycls='home'),
      dict(fn='photos.html', title=f'All photos · {T}', desc="Every photo from Dale Campion's trips, as a masonry grid, a full-screen slideshow, a GPS map or a timeline.", body=photos, active='photos', js=['vendor:leaflet.js','views','photos'], extra='<link rel="stylesheet" href="assets/vendor/leaflet.css">'),
      dict(fn='albums.html', title=f'Albums and trips · {T}', desc="Dale Campion's trip albums from national parks, mountains and the Pacific Northwest.", body=albums, active='albums', js=['views','albums']),

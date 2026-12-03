@@ -6,8 +6,8 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PCOLS = 'id,path_display,path_thumb,width,height,title,caption,story,taken_at,lat,lng,hide_location,place,state,camera,tags,favorite,park_id,credit,credit_url,license,is_sample,dominant,created_at';
-const ACOLS = 'id,slug,title,subtitle,story,cover_photo_id,visibility,allow_download,start_date,end_date,sort,park_id,is_sample,created_at,updated_at';
+const PCOLS = 'id,path_display,path_thumb,width,height,title,caption,story,taken_at,lat,lng,hide_location,place,state,camera,tags,favorite,park_id,credit,credit_url,license,is_sample,dominant,created_at,media_kind,path_video,duration_s,section_id';
+const ACOLS = 'id,slug,title,subtitle,story,cover_photo_id,visibility,allow_download,start_date,end_date,sort,park_id,is_sample,created_at,updated_at,section_id,pin_lat,pin_lng,country';
 const MEDIA = C.url + '/storage/v1/object/public/media/';
 const url = p => p ? (/^https?:/.test(p) ? p : MEDIA + p) : '';
 
@@ -43,6 +43,9 @@ const data = {
     return {album:a, photos: ap.map(x => x.photos).filter(Boolean)};
   },
   trips: () => once('trips', () => rest('trips?select=*&order=start_date.asc.nullslast,created_at.desc')),
+  sections: () => once('sections', () => rest('sections?select=*&order=sort.asc,created_at.asc')),
+  posts: () => once('posts', () => rest('posts?select=id,slug,title,excerpt,cover_photo_id,section_id,album_id,park_id,trip_id,ride_id,custom_ride_id,status,posted_on,published_at,is_sample,created_at,updated_at&order=posted_on.desc,created_at.desc')),
+  post: async slug => (await rest(`posts?select=*&slug=eq.${encodeURIComponent(slug)}`))[0] || null,
   albumByToken: async t => { const r = await rest('rpc/album_by_token', {method:'POST', body:{tok:t}}); return r ? {album:r.album, photos:r.photos} : null; }
 };
 
@@ -135,8 +138,12 @@ function whenSeen(el, fn){
 }
 
 /* image tile helper */
+const isVid = p => !!p && (p.media_kind === 'video' || !!p.path_video);
+const dur = s => { s = Math.round(+s || 0); return s ? `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` : ''; };
+const PLAY = '<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>';
 function tile(p, i, {size='thumb', cap=true}={}){
   const w = p.width || 4, h = p.height || 3;
+  if (isVid(p)) return `<button class="tile is-video" data-i="${i}" data-vid="${esc(p.path_video || '')}" data-id="${p.id}" style="--dom:${esc(p.dominant||'#1c2a24')}" aria-label="Play video clip: ${esc(p.title || 'video')}">${p.path_thumb ? `<img src="${url(p.path_thumb)}" width="${w}" height="${h}" alt="${esc(p.title || p.caption || 'Video clip')}" loading="lazy" decoding="async" onload="this.classList.add('ok')">` : ''}${PLAY}<span class="vbadge mono" aria-hidden="true">▶ ${dur(p.duration_s) || 'Clip'}</span>${cap && (p.title||p.caption)?`<span class="cap">${esc(p.title||p.caption)}</span>`:''}</button>`;
   return `<button class="tile" data-i="${i}" style="--dom:${esc(p.dominant||'#1c2a24')}" aria-label="Open ${esc(p.title || 'photo')}"><img src="${url(size==='thumb'?p.path_thumb:p.path_display)}" width="${w}" height="${h}" alt="${esc(p.title || p.caption || 'Photo')}" loading="lazy" decoding="async" onload="this.classList.add('ok')">${p.favorite?'<span class="fav" aria-label="Favorite">★</span>':''}${cap && (p.title||p.caption)?`<span class="cap">${esc(p.title||p.caption)}</span>`:''}</button>`;
 }
 
@@ -153,10 +160,24 @@ function lightbox(list, index=0, opts={}){
   let i = index;
   function render(){
     const p = list[i]; img.classList.add('swap');
+    const oldV = $('.lbx-stage > video', el); if (oldV){ oldV.pause(); oldV.remove(); }
+    img.hidden = false;
+    if (isVid(p)){
+      img.hidden = true;
+      const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+      if (p.path_thumb || p.path_display) v.poster = url(p.path_display || p.path_thumb);
+      v.src = url(p.path_video); v.setAttribute('aria-label', p.title || 'Video clip');
+      st0.insertBefore(v, $('.lbx-nav', el));
+      cnt.textContent = `${i+1} / ${list.length}`;
+      fillInfo(p); return;
+    }
     const pre = new Image(); pre.src = url(p.path_display);
     pre.onload = () => { img.src = pre.src; img.alt = p.title || p.caption || 'Photo'; img.classList.remove('swap'); };
     [list[i+1], list[i-1]].forEach(n => { if (n) { const x = new Image(); x.src = url(n.path_display); } });
     cnt.textContent = `${i+1} / ${list.length}`;
+    fillInfo(p);
+  }
+  function fillInfo(p){
     const park = opts.parks && p.park_id ? opts.parks.find(k => k.id === p.park_id) : null;
     const where = [p.place, park ? park.name : '', p.state].filter(Boolean).filter((v,k,a)=>a.indexOf(v)===k).join(' · ');
     info.innerHTML = `<p class="mono">${esc(fdate(p.taken_at) || 'Undated')}</p><h2>${esc(p.title || 'Untitled')}</h2>${p.caption?`<p>${esc(p.caption)}</p>`:''}${p.story?`<p style="white-space:pre-line">${esc(p.story)}</p>`:''}
@@ -167,7 +188,7 @@ ${p.credit?`<p class="credit">Photo: ${p.credit_url?`<a href="${esc(p.credit_url
     if (opts.onChange) opts.onChange(p);
   }
   const go = d => { i = (i + d + list.length) % list.length; render(); };
-  function close(){ el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); lb = null; if (opts.onClose) opts.onClose(); if (prevFocus) prevFocus.focus(); }
+  function close(){ $$('video', el).forEach(v => v.pause()); el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); lb = null; if (opts.onClose) opts.onClose(); if (prevFocus) prevFocus.focus(); }
   function key(e){
     if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
     else if (e.key === 'Tab'){ const f = $$('button,a[href]', el).filter(x => x.offsetParent); const a = f[0], z = f[f.length-1];
@@ -183,8 +204,9 @@ ${p.credit?`<p class="credit">Photo: ${p.credit_url?`<a href="${esc(p.credit_url
     if (a.dataset.a === 'show'){ close(); window.DC.slideshow && DC.slideshow(list, i, opts); }
     if (a.dataset.a === 'dl') download(p);
   });
+  const st0 = $('.lbx-stage', el);
   let sx = null, sy = 0; const st = $('.lbx-stage', el);
-  st.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; });
+  st.addEventListener('pointerdown', e => { if (e.target.closest('button,video')) return; sx = e.clientX; sy = e.clientY; });
   st.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); });
   render(); $('.lbx-x', el).focus(); lb = {close};
 }
@@ -315,6 +337,6 @@ function viewTabs(root, views, def, render){
   return {get: () => cur, set};
 }
 
-window.DC = Object.assign(window.DC || {}, {C, RM, parkLinks, gq, popLinks, $, $$, esc, url, rest, data, fdate, frange, hash, blaze, toast, share, copy, stamp, odo, whenSeen, tile, lightbox, modal, postcard, viewTabs, loadImg, PCOLS, ACOLS, MEDIA});
+window.DC = Object.assign(window.DC || {}, {isVid, dur, PLAY, C, RM, parkLinks, gq, popLinks, $, $$, esc, url, rest, data, fdate, frange, hash, blaze, toast, share, copy, stamp, odo, whenSeen, tile, lightbox, modal, postcard, viewTabs, loadImg, PCOLS, ACOLS, MEDIA});
 document.addEventListener('DOMContentLoaded', () => { chrome(); intro(); });
 })();

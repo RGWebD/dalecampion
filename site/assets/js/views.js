@@ -43,6 +43,19 @@ function slideshow(photos, start=0, opts={}){
   const speeds = [5000, 7000, 10000, 14000];
   function show(){
     const p = photos[order[pos]]; flip ^= 1; const f = figs[flip], o = figs[flip ^ 1];
+    $$('video', el).forEach(v => v.pause());
+    if (DC.isVid && DC.isVid(p)){
+      const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', '');
+      if (p.path_display || p.path_thumb) v.poster = url(p.path_display || p.path_thumb);
+      v.src = url(p.path_video); v.setAttribute('aria-label', p.title || 'Video clip');
+      f.innerHTML = ''; f.appendChild(v); f.classList.add('on', 'is-video'); o.classList.remove('on'); o.classList.remove('is-video');
+      cap.innerHTML = $('[data-k=cap]', el).getAttribute('aria-pressed') === 'true' ? `<span>${esc(fdate(p.taken_at) || '')}${p.place ? ' · ' + esc(p.place) : ''} · ${pos + 1} of ${order.length}</span><b>${esc(p.title || '')}</b>` : '';
+      clearTimeout(timer); prog.style.transition = 'none'; prog.style.width = '0';
+      v.onended = () => { if (playing) go(1); };
+      if (playing) v.play().catch(() => {});
+      return;
+    }
+    o.classList.remove('is-video');
     const im = new Image(); im.alt = p.title || p.caption || 'Photo'; im.decoding = 'async';
     im.onload = () => {
       f.innerHTML = ''; f.appendChild(im);
