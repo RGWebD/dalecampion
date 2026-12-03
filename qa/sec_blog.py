@@ -17,7 +17,7 @@ async def main():
         await pg.wait_for_selector('.dtab', timeout=20000)
         await pg.click('[data-tab=journal]'); await pg.wait_for_selector('[data-pnew]')
         await pg.click('[data-pnew]'); await pg.wait_for_selector('.ql-editor', timeout=30000)
-        await pg.fill('#jt', 'QA test post · Family day')
+        await pg.fill('#jt', 'QA live test post')
         await pg.click('.ql-editor'); await pg.keyboard.type('We spent the day together. ')
         await pg.click('.ql-bold'); await pg.keyboard.type('Bold words'); await pg.click('.ql-bold')
         await pg.keyboard.press('Enter')
