@@ -8,6 +8,8 @@ const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PCOLS = 'id,path_display,path_thumb,width,height,title,caption,story,taken_at,lat,lng,hide_location,place,state,camera,tags,favorite,park_id,credit,credit_url,license,is_sample,dominant,created_at,media_kind,path_video,duration_s,section_id';
 const ACOLS = 'id,slug,title,subtitle,story,cover_photo_id,visibility,allow_download,start_date,end_date,sort,park_id,is_sample,created_at,updated_at,section_id,pin_lat,pin_lng,country';
+const POSTCOLS = 'id,slug,title,excerpt,body_html,cover_photo_id,section_id,album_id,park_id,trip_id,ride_id,custom_ride_id,status,posted_on,published_at,is_sample,created_at,updated_at';
+const signedIn = () => { try { return !!localStorage.getItem('sb-ovtjiogivgwplblhqcbu-auth-token'); } catch(e){ return false; } };
 const MEDIA = C.url + '/storage/v1/object/public/media/';
 const url = p => p ? (/^https?:/.test(p) ? p : MEDIA + p) : '';
 
@@ -44,8 +46,8 @@ const data = {
   },
   trips: () => once('trips', () => rest('trips?select=*&order=start_date.asc.nullslast,created_at.desc')),
   sections: () => once('sections', () => rest('sections?select=*&order=sort.asc,created_at.asc')),
-  posts: () => once('posts', () => rest('posts?select=id,slug,title,excerpt,cover_photo_id,section_id,album_id,park_id,trip_id,ride_id,custom_ride_id,status,posted_on,published_at,is_sample,created_at,updated_at&order=posted_on.desc,created_at.desc')),
-  post: async slug => (await rest(`posts?select=*&slug=eq.${encodeURIComponent(slug)}`))[0] || null,
+  posts: () => once('posts', () => rest(`posts?select=${POSTCOLS}${signedIn() ? ',share_token' : ''}&order=posted_on.desc,created_at.desc`)),
+  post: async slug => (await rest(`posts?select=${POSTCOLS}${signedIn() ? ',share_token' : ''}&slug=eq.${encodeURIComponent(slug)}`))[0] || null,
   albumByToken: async t => { const r = await rest('rpc/album_by_token', {method:'POST', body:{tok:t}}); return r ? {album:r.album, photos:r.photos} : null; }
 };
 

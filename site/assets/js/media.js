@@ -79,6 +79,17 @@ function resolveMedia(root, photos){
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => { navdrop(); });
+/* ---- Rides page: "Ride clips" reel (video clips tagged motorcycle) after the rider log ---- */
+async function rideClips(){
+  const log = document.getElementById('log'); if (!log || !/rides\.html$/.test(location.pathname)) return;
+  const photos = await DC.data.photos();
+  const clips = photos.filter(p => isVid(p) && (p.tags || []).some(t => /motorcycle|ride/.test(t)));
+  if (!clips.length || document.getElementById('rideclips')) return;
+  const sec = document.createElement('section'); sec.className = 'sec clips-sec'; sec.id = 'rideclips';
+  sec.innerHTML = `<div class="wrap"><div class="sec-h"><p class="kicker mono">Helmet cam · Ride clips</p><h2>Clips from the saddle</h2></div><div class="clips">${clips.map(p => clipCard(p)).join('')}</div></div>`;
+  log.after(sec);
+  sec.addEventListener('click', e => { const c = e.target.closest('.clip'); if (!c) return; const i = clips.findIndex(p => p.id === c.dataset.id); DC.lightbox(clips, Math.max(0, i), {}); });
+}
+document.addEventListener('DOMContentLoaded', () => { navdrop(); rideClips().catch(() => {}); });
 Object.assign(DC, {clipCard, clean, resolveMedia });
 })();

@@ -529,3 +529,38 @@ input[type=url]{font:inherit;color:var(--cream);background:rgba(243,234,215,.06)
 .nav a,.ranger{white-space:nowrap}
 @media(max-width:1240px){.nav a{padding:10px 10px;font-size:14.5px}.brand small{display:none}}
 @media(max-width:1060px){.nav,.ranger{display:none}.menu-btn{display:flex}.brand small{display:none}}
+
+/* Sections dropdown (National Park Trips · Family · Europe & Overseas · Journal) */
+.navdrop{position:relative}
+.navdrop-b{padding:10px 14px;border-radius:6px;border:0;background:none;cursor:pointer;font:600 15px var(--body);color:var(--tx2);white-space:nowrap}
+.navdrop-b:hover,.navdrop-b[aria-expanded=true]{color:var(--cream);background:rgba(243,234,215,.06)}
+.navdrop-b[aria-current]{color:var(--cream);box-shadow:inset 0 -2px 0 var(--ember)}
+.navdrop-b span{font-size:11px;opacity:.8}
+.navdrop-m{position:absolute;top:calc(100% + 10px);left:0;min-width:320px;padding:12px;border-radius:12px;background:#12201b;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(243,234,215,.16);display:grid;gap:4px;z-index:130}
+.navdrop-m>p{margin:2px 10px 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.navdrop-m a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;text-decoration:none;color:var(--cream)}
+.navdrop-m a:hover,.navdrop-m a:focus-visible{background:rgba(243,234,215,.07)}
+.navdrop-m b{display:block;font:700 17px/1.1 var(--disp);font-variation-settings:'SOFT' 100}
+.navdrop-m small{display:block;font:11px var(--mono);color:var(--tx2);margin-top:3px;letter-spacing:.06em;text-transform:uppercase}
+.navdrop-j{border-top:1px dashed rgba(243,234,215,.18);margin-top:4px;border-radius:0 0 8px 8px!important}
+.si{width:38px;height:38px;flex:none;border-radius:50%;background:rgba(243,234,215,.08) center/22px no-repeat;box-shadow:inset 0 0 0 1.5px rgba(243,234,215,.25)}
+.si-passport{background-color:#1f3b4d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18l6-9 3 4 3-5 6 10z' fill='%23d9a443'/%3E%3C/svg%3E")}
+.si-scrapbook{background-color:#6b4428;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='3' width='14' height='18' rx='1' fill='%23f3ead7'/%3E%3Crect x='7' y='5' width='10' height='9' fill='%23c98b5a'/%3E%3C/svg%3E")}
+.si-overseas{background-color:#1d2a4a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23f3ead7' stroke-width='1.6'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='8.5' fill='none' stroke='%23f3ead7' stroke-width='1.2'/%3E%3Cpath d='M3.5 12h17' stroke='%23f3ead7' stroke-width='1.2'/%3E%3C/svg%3E")}
+.si-journal{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4h11l3 3v13H5z' fill='none' stroke='%23f3ead7' stroke-width='1.6'/%3E%3Cpath d='M8 9h8M8 12h8M8 15h5' stroke='%23f3ead7' stroke-width='1.4'/%3E%3C/svg%3E")}
+@media(max-width:1240px){.navdrop-b{padding:10px 10px;font-size:14.5px}}
+@media(max-width:1060px){.navdrop{width:100%}.navdrop-b{width:100%;text-align:left;padding:14px 4px;font-size:18px}.navdrop-m{position:static;min-width:0;box-shadow:none;background:rgba(243,234,215,.04);margin:0 0 8px}}
+
+/* Video clips in tiles */
+.tile.is-video .vplay,.clip .vplay,.car-slide .vplay,.pol-win .vplay,.mount-win .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(13,23,20,.62);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);backdrop-filter:blur(2px);pointer-events:none;z-index:2}
+.vplay svg{width:26px;height:26px;margin-left:3px}
+.vbadge{position:absolute;right:8px;top:8px;z-index:3;padding:3px 7px;border-radius:4px;background:rgba(13,23,20,.78);color:var(--cream);font-size:11px;letter-spacing:.06em}
+.vprev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none}
+.clip-win,.pol-win,.mount-win{position:relative}
+.lbx-stage video{max-width:calc(100% - 40px);max-height:calc(100vh - 40px);background:#000;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.show figure.is-video{animation:none!important}
+.show figure video{width:100%;height:100%;object-fit:contain;background:#000}
+@media(max-width:860px){.lbx-stage video{max-width:100%;max-height:100%}}
+.brand small{white-space:nowrap}
+.hdr-in{gap:16px}
+@media(min-width:1241px) and (max-width:1360px){.brand small{display:none}}

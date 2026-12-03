@@ -47,6 +47,8 @@ async function loadAll(){
     sb.from('site').select('*').eq('id', 1).single(),
     sb.from('admin_emails').select('*')]);
   const tr = await sb.from('trips').select('*').order('start_date', {ascending: true, nullsFirst: false}); S.trips = tr.data || [];
+  const [sc, po] = await Promise.all([sb.from('sections').select('*').order('sort'), sb.from('posts').select('*').order('posted_on', {ascending: false})]);
+  S.sections = sc.data || []; S.posts = po.data || [];
   S.photos = must(ph); S.albums = must(al); S.ap = must(ap); S.parks = must(pk); S.visits = must(vs); S.site = must(st); S.admins = must(ad);
 }
 const P = id => S.photos.find(p => p.id === id);
@@ -54,7 +56,7 @@ const albumPhotos = aid => S.ap.filter(x => x.album_id === aid).sort((a, b) => a
 const photoAlbums = pid => S.ap.filter(x => x.photo_id === pid).map(x => S.albums.find(a => a.id === x.album_id)).filter(Boolean);
 
 /* ---------- shell ---------- */
-const TABS = [['upload', 'Pack it in', 'Upload'], ['library', 'Library', 'All photos'], ['albums', 'Albums', 'Trips'], ['parks', 'Parks', 'Passport'], ['trips', 'Trips', 'Planner'], ['settings', 'Settings', 'Site']];
+const TABS = [['upload', 'Pack it in', 'Photos & clips'], ['library', 'Library', 'All photos'], ['albums', 'Albums', 'Trips'], ['journal', 'Journal', 'Blog posts'], ['sections', 'Sections', 'Three parts'], ['parks', 'Parks', 'Passport'], ['trips', 'Trips', 'Planner'], ['settings', 'Settings', 'Site']];
 function shell(){
   root.innerHTML = `<div class="dtop"><div class="wrap dtop-in"><div><p class="kicker mono">Ranger station · ${esc(S.user.email)}</p><h1>Hi, ${esc((S.site.title || 'Dale').split(' ')[0])}.</h1></div><div class="dtop-acts"><a class="btn ghost sm" href="index.html" target="_blank" rel="noopener">View the site ↗</a><button class="btn ghost sm" data-out>Sign out</button></div></div>
 <div class="wrap"><div class="dtabs" role="tablist" aria-label="Dashboard sections">${TABS.map(([k, n, s]) => `<button role="tab" class="dtab" data-tab="${k}" aria-selected="${S.tab === k}"><b>${n}</b><small>${s}</small></button>`).join('')}</div></div></div><div class="wrap dbody" id="dbody" role="tabpanel"></div>`;
@@ -62,7 +64,7 @@ function shell(){
   $$('.dtab').forEach(b => b.onclick = () => tab(b.dataset.tab));
   tab(S.tab);
 }
-function tab(k){ S.tab = k; $$('.dtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === k))); ({upload: uploadTab, library: libraryTab, albums: albumsTab, parks: parksTab, trips: tripsTab, settings: settingsTab})[k]($('#dbody')); }
+function tab(k){ S.tab = k; $$('.dtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === k))); ({upload: uploadTab, library: libraryTab, albums: albumsTab, parks: parksTab, trips: tripsTab, settings: settingsTab, journal: (window.DCX || {}).journalTab, sections: (window.DCX || {}).sectionsTab})[k]($('#dbody')); }
 const opt = (v, n, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(n)}</option>`;
 const parkOpts = (sel, {auto} = {}) => (auto ? opt('auto', 'Match from GPS automatically', sel === 'auto') : '') + opt('', 'No park', !sel) + ['national', 'state', 'other'].map(k => { const ps = S.parks.filter(p => p.kind === k); return ps.length ? `<optgroup label="${k === 'national' ? 'National parks' : k === 'state' ? 'State parks' : 'Other places'}">${ps.map(p => opt(p.id, p.name, p.id === sel)).join('')}</optgroup>` : ''; }).join('');
 const albumOpts = (sel, {none = 'No album', create} = {}) => opt('', none, !sel) + (create ? opt('__new', '+ New album…', sel === '__new') : '') + S.albums.map(a => opt(a.id, a.title + (a.visibility !== 'public' ? ` (${a.visibility})` : ''), a.id === sel)).join('');
@@ -126,7 +128,7 @@ async function processFile(file, defaults, report){
   const cam = ex ? [ex.Make, ex.Model].filter(Boolean).join(' ').replace(/^(\w+) \1/i, '$1').trim() : '';
   const row = {id, path_display: base + 'display.' + dExt, path_thumb: base + 'thumb.' + dExt, path_original: keep ? base + 'original.' + ext : null, width: d.w, height: d.h,
     bytes_total: total, taken_at: taken instanceof Date && !isNaN(taken) ? taken.toISOString() : (file.lastModified ? new Date(file.lastModified).toISOString() : null),
-    lat, lng, gps_lat: lat, gps_lng: lng, camera: cam || null, tags: defaults.tags, state: defaults.state || null, park_id, dominant: dom, title: defaults.titleFromName ? file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') : null};
+    lat, lng, gps_lat: lat, gps_lng: lng, camera: cam || null, tags: defaults.tags, state: defaults.state || null, park_id, dominant: dom, section_id: defaults.sectionId || null, title: defaults.titleFromName ? file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') : null};
   const ins = must(await sb.from('photos').insert(row).select('*').single());
   S.photos.unshift(ins);
   if (defaults.albumId){
@@ -147,8 +149,9 @@ async function processFile(file, defaults, report){
 function uploadTab(el){
   const pre = S.preset; S.preset = {};
   el.innerHTML = `<div class="dgrid2"><section class="dcard">
-<p class="kicker mono">Step 1 · Where are these going?</p><h2>Pack it in</h2><p class="sub">Pick the trip and park first (optional), then drop in as many photos as you like. Dates, GPS and camera fill in by themselves.</p>
+<p class="kicker mono">Step 1 · Where are these going?</p><h2>Pack it in</h2><p class="sub">Pick the section, trip and park first (optional), then drop in as many photos or short video clips as you like. Dates, GPS and camera fill in by themselves.</p>
 <div class="dform">
+<label>Section<select data-u="section"></select></label>
 <label>Album<select data-u="album">${albumOpts(pre.albumId || '', {none: 'No album (just the library)', create: true})}</select></label>
 <label data-u="newwrap" hidden>New album name<input type="text" data-u="newname" placeholder="e.g. Glacier, July 2026"></label>
 <label>Park<select data-u="park">${parkOpts(pre.parkId || 'auto', {auto: true})}</select></label>
@@ -158,12 +161,13 @@ function uploadTab(el){
 <label>State <small>optional, like WA or OR</small><input type="text" data-u="state" maxlength="20"></label>
 <label class="ck"><input type="checkbox" data-u="keep" ${S.site.keep_originals !== false ? 'checked' : ''}> Keep the full-size original too (uses more storage)</label></details>
 </div></section>
-<section class="dcard"><p class="kicker mono">Step 2 · Add the photos</p>
-<label class="drop" data-drop tabindex="0"><input type="file" multiple accept="image/*,.heic,.heif" data-u="files" class="sr"><span class="drop-ic" aria-hidden="true">⛰</span><b>Drop photos here</b><span>or tap to choose from your phone or computer</span><span class="mono small">JPEG, PNG, WebP, HEIC · up to 50 MB each</span></label>
+<section class="dcard"><p class="kicker mono">Step 2 · Add the photos &amp; clips</p>
+<label class="drop" data-drop tabindex="0"><input type="file" multiple accept="image/*,.heic,.heif,video/*,.mov,.mp4,.m4v" data-u="files" class="sr"><span class="drop-ic" aria-hidden="true">⛰</span><b>Drop photos or video clips here</b><span>or tap to choose from your phone or computer</span><span class="mono small">Photos: JPEG, PNG, WebP, HEIC · Clips: MP4, MOV (short, up to 90 seconds)</span></label>
 <div class="drop-alt"><label class="btn ghost sm"><input type="file" webkitdirectory multiple data-u="folder" class="sr">Add a whole folder</label></div>
 <div class="uq-head" hidden><div class="pbar"><i></i></div><p class="mono" data-u="sum"></p><button class="btn ghost sm" data-u="retry" hidden>Retry failed</button></div>
 <ol class="uq" data-u="queue"></ol></section></div>`;
   const g = k => $(`[data-u=${k}]`, el);
+  g('section').innerHTML = opt('', 'No section (use the album\'s section)') + S.sections.map(x => opt(x.id, x.title, x.id === pre.sectionId)).join('');
   g('album').onchange = () => g('newwrap').hidden = g('album').value !== '__new';
   const drop = $('[data-drop]', el);
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
@@ -179,16 +183,17 @@ function uploadTab(el){
     if (albumId === '__new'){
       const title = g('newname').value.trim() || 'New trip ' + new Date().toLocaleDateString();
       let slug = slugify(title); if (S.albums.some(a => a.slug === slug)) slug += '-' + Math.random().toString(36).slice(2, 6);
-      const a = must(await sb.from('albums').insert({title, slug, visibility: 'public'}).select('*').single()); S.albums.unshift(a); albumId = a.id;
+      const secId = g('section').value || null; const sec = S.sections.find(x => x.id === secId);
+      const a = must(await sb.from('albums').insert(Object.assign({title, slug, visibility: sec ? sec.default_album_visibility : 'public'}, secId ? {section_id: secId} : {})).select('*').single()); S.albums.unshift(a); albumId = a.id;
       g('album').innerHTML = albumOpts(albumId, {none: 'No album (just the library)', create: true}); g('newwrap').hidden = true;
     }
-    return {albumId: albumId || null, park: g('park').value, autoStamp: g('stamp').checked, keepOriginals: g('keep').checked,
+    return {sectionId: g('section').value || null, albumId: albumId || null, park: g('park').value, autoStamp: g('stamp').checked, keepOriginals: g('keep').checked,
       tags: g('tags').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean), state: g('state').value.trim().toUpperCase()};
   }
-  ['album', 'park', 'stamp', 'keep', 'tags', 'state', 'newname'].forEach(k => g(k).addEventListener('change', () => defaults = null));
+  ['section', 'album', 'park', 'stamp', 'keep', 'tags', 'state', 'newname'].forEach(k => g(k).addEventListener('change', () => defaults = null));
   function add(files){
-    files = files.filter(f => /^image\//.test(f.type) || /\.(hei[cf]|jpe?g|png|webp|tiff?|avif)$/i.test(f.name));
-    if (!files.length){ toast('Those files are not photos.'); return; }
+    files = files.filter(f => /^(image|video)\//.test(f.type) || /\.(hei[cf]|jpe?g|png|webp|tiff?|avif|mov|mp4|m4v|webm)$/i.test(f.name));
+    if (!files.length){ toast('Those files are not photos or videos.'); return; }
     $('.uq-head', el).hidden = false;
     files.forEach(f => { const li = document.createElement('li'); li.innerHTML = `<span class="uq-th"></span><span class="uq-n">${esc(f.name)}</span><span class="uq-s mono">Waiting at the trailhead</span><span class="uq-b"><i></i></span>`; g('queue').appendChild(li); q.push({f, li, st: 'wait', p: 0}); });
     pump(); sum();
@@ -198,7 +203,7 @@ function uploadTab(el){
     $('.uq-head .pbar', el).style.setProperty('--pp', (prog * 100).toFixed(1) + '%');
     g('sum').textContent = `${done} of ${q.length} packed${bad ? ` · ${bad} failed` : ''}${done + bad === q.length ? ' · all done' : ''}`;
     g('retry').hidden = !bad;
-    if (done + bad === q.length && done){ DC.toast(`${done} photo${done > 1 ? 's' : ''} added.`); if (defaults) defaults.then(d => d.albumId && fillAlbum(d.albumId)).catch(() => {}); }
+    if (done + bad === q.length && done){ DC.toast(`${done} item${done > 1 ? 's' : ''} added.`); if (defaults) defaults.then(d => d.albumId && fillAlbum(d.albumId)).catch(() => {}); }
   }
   g('retry').onclick = () => { q.forEach(x => { if (x.st === 'fail'){ x.st = 'wait'; x.li.classList.remove('fail'); } }); pump(); sum(); };
   async function pump(){
@@ -209,7 +214,8 @@ function uploadTab(el){
         const s = $('.uq-s', job.li), b = $('.uq-b i', job.li);
         try {
           const d = await defs();
-          await processFile(job.f, d, (msg, p, th) => { s.textContent = msg; job.p = p; b.style.width = (p * 100) + '%'; if (th) $('.uq-th', job.li).innerHTML = `<img src="${th}" alt="">`; sum(); });
+          const isV = window.DCV && DCV.isVideoFile(job.f);
+          await (isV ? DCV.processVideo : processFile)(job.f, d, (msg, p, th) => { s.textContent = msg; job.p = p; b.style.width = (p * 100) + '%'; if (th) $('.uq-th', job.li).innerHTML = `<img src="${th}" alt="">`; sum(); });
           job.st = 'done'; job.li.classList.add('ok'); s.textContent = 'Packed ✓'; b.style.width = '100%';
         } catch(e){ console.error(e); job.st = 'fail'; job.li.classList.add('fail'); s.textContent = 'Failed: ' + (e.message || e); }
         running--; sum(); pump();
@@ -243,14 +249,14 @@ function picker({title = 'Pick photos', max = 0, exclude = new Set(), onPick}){
 /* ---------- Library tab ---------- */
 function libraryTab(el){
   el.innerHTML = `<section class="dcard"><div class="lib-top"><div><p class="kicker mono">Library</p><h2>${S.photos.length} photos</h2></div>
-<div class="lib-f"><input type="search" data-l="q" placeholder="Search titles, captions, tags…"><select data-l="f">${opt('all', 'Everything')}${opt('unsorted', 'Not in an album')}${opt('noloc', 'No location')}${opt('fav', 'Favorites')}${opt('hidden', 'Hidden')}${opt('sample', 'Sample photos')}</select><button class="btn ghost sm" data-l="selall">Select shown</button></div></div>
+<div class="lib-f"><input type="search" data-l="q" placeholder="Search titles, captions, tags…"><select data-l="f">${opt('all', 'Everything')}${opt('unsorted', 'Not in an album')}${opt('noloc', 'No location')}${opt('fav', 'Favorites')}${opt('hidden', 'Hidden')}${opt('clips', 'Video clips only') + opt('sample', 'Sample photos')}</select><button class="btn ghost sm" data-l="selall">Select shown</button></div></div>
 <div class="bulk" data-l="bulk" hidden><b data-l="n"></b><select data-l="alb">${albumOpts('', {none: 'Add to album…'})}</select><select data-l="park">${parkOpts('').replace('No park', 'Set park…')}</select><input type="text" data-l="tags" placeholder="Add tags, comma separated"><button class="btn ghost sm" data-l="apply">Apply</button><button class="btn ghost sm" data-l="fav">★ Favorite</button><button class="btn ghost sm" data-l="hide">Hide / show</button><button class="btn ghost sm danger" data-l="del">Delete</button><button class="btn ghost sm" data-l="clear">Clear</button></div>
 <div class="lgrid" data-l="grid"></div></section>`;
   const g = k => $(`[data-l=${k}]`, el); let shown = [];
   function draw(){
     const q = g('q').value.toLowerCase(), f = g('f').value;
     shown = S.photos.filter(p => (!q || [p.title, p.caption, p.story, p.place, (p.tags || []).join(' ')].join(' ').toLowerCase().includes(q))
-      && (f === 'all' || (f === 'unsorted' && !S.ap.some(x => x.photo_id === p.id)) || (f === 'noloc' && p.lat == null) || (f === 'fav' && p.favorite) || (f === 'hidden' && p.hidden) || (f === 'sample' && p.is_sample)));
+      && (f === 'all' || (f === 'unsorted' && !S.ap.some(x => x.photo_id === p.id)) || (f === 'noloc' && p.lat == null) || (f === 'fav' && p.favorite) || (f === 'hidden' && p.hidden) || (f === 'sample' && p.is_sample) || (f === 'clips' && p.media_kind === 'video')));
     g('grid').innerHTML = shown.slice(0, 600).map(p => `<div class="lt${S.sel.has(p.id) ? ' on' : ''}${p.hidden ? ' hid' : ''}" data-id="${p.id}"><button class="lt-img" data-edit aria-label="Edit ${esc(p.title || 'photo')}"><img src="${url(p.path_thumb)}" alt="" loading="lazy"></button><label class="lt-ck"><input type="checkbox" ${S.sel.has(p.id) ? 'checked' : ''} aria-label="Select"></label><span class="lt-t">${p.favorite ? '★ ' : ''}${esc(p.title || 'Untitled')}${p.hidden ? ' · hidden' : ''}${p.is_sample ? ' · sample' : ''}</span></div>`).join('') || '<p class="sub">Nothing here.</p>';
     bulk();
   }
@@ -280,7 +286,7 @@ async function addToAlbum(aid, ids){
 }
 async function deletePhotos(ids){
   const ps = ids.map(P).filter(Boolean);
-  const media = ps.flatMap(p => [p.path_display, p.path_thumb]), orig = ps.map(p => p.path_original).filter(Boolean);
+  const media = ps.flatMap(p => [p.path_display, p.path_thumb, p.path_video]).filter(Boolean), orig = ps.map(p => p.path_original).filter(Boolean);
   must(await sb.from('photos').delete().in('id', ids));
   if (media.length) await sb.storage.from('media').remove(media);
   if (orig.length) await sb.storage.from('originals').remove(orig);
@@ -290,7 +296,7 @@ async function deletePhotos(ids){
 function localDT(iso){ if (!iso) return ''; const d = new Date(iso); const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }
 function editPhoto(id, after){
   const p = P(id); const ins = photoAlbums(id).map(a => a.id);
-  const m = modal(`<div class="edit"><div class="edit-img"><img src="${url(p.path_display)}" alt=""></div><form class="dform" data-e>
+  const m = modal(`<div class="edit"><div class="edit-img">${DC.isVid(p) ? `<video controls playsinline preload="metadata" poster="${url(p.path_display || p.path_thumb)}" src="${url(p.path_video)}" style="width:100%;max-height:70vh;background:#000"></video>` : `<img src="${url(p.path_display)}" alt="">`}</div><form class="dform" data-e>
 <label>Title<input type="text" name="title" value="${esc(p.title || '')}" placeholder="What is this?"></label>
 <label>Caption <small>one line under the photo</small><input type="text" name="caption" value="${esc(p.caption || '')}"></label>
 <label>Story <small>the longer note, shown in the Field notes layout</small><textarea name="story" rows="4">${esc(p.story || '')}</textarea></label>
@@ -301,6 +307,7 @@ function editPhoto(id, after){
 <label class="ck"><input type="checkbox" name="hide_location" ${p.hide_location ? 'checked' : ''}> Hide the exact location from visitors</label>
 <label class="ck"><input type="checkbox" name="favorite" ${p.favorite ? 'checked' : ''}> ★ Favorite</label>
 <label class="ck"><input type="checkbox" name="hidden" ${p.hidden ? 'checked' : ''}> Hide this photo from visitors</label>
+<label>Section <small>shows it on that section's page, even without an album</small><select name="section_id">${opt('', 'No section (use its albums)', !p.section_id)}${(S.sections || []).map(x => opt(x.id, x.title, x.id === p.section_id)).join('')}</select></label>
 <fieldset><legend>Albums</legend>${S.albums.map(a => `<label class="ck"><input type="checkbox" name="alb" value="${a.id}" ${ins.includes(a.id) ? 'checked' : ''}> ${esc(a.title)} ${ins.includes(a.id) ? `<button type="button" class="linkbtn" data-cover="${a.id}">${a.cover_photo_id === id ? '(cover)' : 'make cover'}</button>` : ''}</label>`).join('') || '<p class="sub">No albums yet.</p>'}</fieldset>
 <div class="dbar"><button class="btn sign" type="submit">Save</button>${p.path_original ? '<button type="button" class="btn ghost sm" data-orig>Download original</button>' : ''}<button type="button" class="btn ghost sm danger" data-del>Delete photo</button></div>
 ${p.credit ? `<p class="sub small">Credit: ${esc(p.credit)}</p>` : ''}${p.camera ? `<p class="sub small mono">${esc(p.camera)}</p>` : ''}</form></div>`, {label: 'Edit photo'});
@@ -310,7 +317,7 @@ ${p.credit ? `<p class="sub small">Credit: ${esc(p.credit)}</p>` : ''}${p.camera
     const lat = fd.get('lat') === '' ? null : +fd.get('lat'), lng = fd.get('lng') === '' ? null : +fd.get('lng');
     const up = {title: fd.get('title').trim() || null, caption: fd.get('caption').trim() || null, story: fd.get('story').trim() || null, taken_at: fd.get('taken_at') ? new Date(fd.get('taken_at')).toISOString() : null,
       place: fd.get('place').trim() || null, state: fd.get('state').trim().toUpperCase() || null, park_id: fd.get('park_id') || null, tags: fd.get('tags').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-      favorite: !!fd.get('favorite'), hidden: !!fd.get('hidden'), hide_location: !!fd.get('hide_location')};
+      favorite: !!fd.get('favorite'), hidden: !!fd.get('hidden'), hide_location: !!fd.get('hide_location'), section_id: fd.get('section_id') || null};
     if (up.hide_location){ up.lat = null; up.lng = null; if (lat != null){ up.gps_lat = lat; up.gps_lng = lng; } else if (!p.hide_location){ up.gps_lat = p.lat; up.gps_lng = p.lng; } }
     else { up.lat = lat ?? (p.hide_location ? p.gps_lat : null); up.lng = lng ?? (p.hide_location ? p.gps_lng : null); }
     must(await sb.from('photos').update(up).eq('id', id)); Object.assign(p, up);
@@ -369,6 +376,7 @@ function editAlbum(aid, el){
   $('[data-af]', el).onsubmit = async e => {
     e.preventDefault(); const fd = new FormData(e.target);
     const up = {title: fd.get('title').trim(), slug: slugify(fd.get('slug')), subtitle: fd.get('subtitle').trim() || null, story: fd.get('story').trim() || null, start_date: fd.get('start_date') || null, end_date: fd.get('end_date') || null, park_id: fd.get('park_id') || null, visibility: fd.get('visibility'), allow_download: !!fd.get('allow_download'), updated_at: new Date().toISOString()};
+    if (fd.has('section_id')) Object.assign(up, {section_id: fd.get('section_id') || null, country: (fd.get('country') || '').trim() || null, pin_lat: fd.get('pin_lat') ? +fd.get('pin_lat') : null, pin_lng: fd.get('pin_lng') ? +fd.get('pin_lng') : null});
     const r = await sb.from('albums').update(up).eq('id', aid); if (r.error){ toast(r.error.code === '23505' ? 'That link name is taken.' : r.error.message); return; }
     Object.assign(a, up); makeOg(a).catch(e => console.warn('og', e)); toast('Album saved.'); editAlbum(aid, el);
   };
@@ -485,12 +493,13 @@ function settingsTab(el){
   $('[data-hero]', el).onclick = () => picker({title: 'Pick up to 7 home page slides', max: 7, onPick: async ids => { must(await sb.from('site').update({hero_photo_ids: ids}).eq('id', 1)); S.site.hero_photo_ids = ids; toast('Slides set.'); settingsTab(el); }});
   const hc = $('[data-heroclr]', el); if (hc) hc.onclick = async () => { must(await sb.from('site').update({hero_photo_ids: []}).eq('id', 1)); S.site.hero_photo_ids = []; settingsTab(el); };
   $('[data-samples]', el).onclick = async () => {
-    if (!confirm('Remove every sample photo, album and park stamp? Your own photos are not touched.')) return;
+    if (!confirm('Remove every sample photo, album, journal post and park stamp? Your own photos are not touched.')) return;
     const b = $('[data-samples]', el); b.disabled = true; b.textContent = 'Clearing the trail…';
     const sa = S.albums.filter(a => a.is_sample).map(a => a.id);
     if (sa.length){ must(await sb.from('albums').delete().in('id', sa)); await sb.storage.from('media').remove(sa.map(id => `og/${id}.jpg`)); S.albums = S.albums.filter(a => !a.is_sample); S.ap = S.ap.filter(x => !sa.includes(x.album_id)); }
     await deletePhotos(S.photos.filter(p => p.is_sample).map(p => p.id));
     must(await sb.from('park_visits').delete().eq('is_sample', true)); S.visits = S.visits.filter(v => !v.is_sample);
+    if ((S.posts || []).some(p => p.is_sample)){ await sb.from('posts').delete().eq('is_sample', true); S.posts = S.posts.filter(p => !p.is_sample); }
     toast('Samples removed. The site is all yours.'); settingsTab(el);
   };
   $('[data-pw]', el).onsubmit = async e => { e.preventDefault(); const r = await sb.auth.updateUser({password: new FormData(e.target).get('pw')}); toast(r.error ? r.error.message : 'Password changed.'); e.target.reset(); };
@@ -498,6 +507,6 @@ function settingsTab(el){
   $$('[data-rmadmin]', el).forEach(b => b.onclick = async () => { if (!confirm('Remove ' + b.dataset.rmadmin + '?')) return; must(await sb.from('admin_emails').delete().eq('email', b.dataset.rmadmin)); S.admins = S.admins.filter(a => a.email !== b.dataset.rmadmin); settingsTab(el); });
 }
 
-window.DCD = {sb, S, processFile, makeOg};
+window.DCD = {sb, S, processFile, makeOg, nearestPark, dominant, loadAll, tab, albumsTab, settingsTab, parkOpts, albumOpts, slugify, must, albumPhotos, addToAlbum, P, put, token};
 start().catch(e => { console.error(e); root.innerHTML = `<div class="wrap"><p class="derr">Something went wrong loading the dashboard: ${esc(e.message || e)}</p></div>`; });
 })();

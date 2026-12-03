@@ -4,7 +4,7 @@ import os, json, html
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(ROOT, 'site')
 BASE = 'https://rgwebd.github.io/dalecampion/'
-V = '20261203s1'
+V = '20261203s2'
 NAME = 'Dale Campion'
 DESC = "Dale Campion's photo journal: national parks, mountains and road trips across the Pacific Northwest and beyond, with a map of every park he has visited."
 
@@ -34,7 +34,7 @@ def head(title, desc, path, og=None, extra='', robots='index,follow'):
 <meta name="theme-color" content="#0d1714"><link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/img/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://ovtjiogivgwplblhqcbu.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v={V}">{extra}
+<link rel="stylesheet" href="assets/css/site.css?v={V}"><link rel="stylesheet" href="assets/css/sections.css?v={V}">{extra}
 <script>document.documentElement.classList.add('js')</script>
 </head>'''
 
@@ -63,12 +63,12 @@ def header(active):
 def footer():
     return f'''<footer class="foot"><div class="topo-bg" aria-hidden="true"></div><div class="wrap foot-in">
 <div class="foot-brand">{EMBLEM}<div><b>Dale Campion</b><p>Photos from national parks, mountains and the long roads between them. No feeds, no ads, no noise. Just the trail.</p></div></div>
-<nav class="foot-nav" aria-label="Footer"><a href="index.html">Home</a><a href="photos.html">All photos</a><a href="albums.html">Albums &amp; trips</a><a href="parks.html">Parks roadmap</a><a href="trips.html">Trip planner</a><a href="buddy.html">Travel Buddy</a><a href="rides.html">Motorcycle rides</a><a href="dashboard.html">Ranger station</a></nav>
+<nav class="foot-nav" aria-label="Footer"><a href="index.html">Home</a><a href="photos.html">All photos</a><a href="albums.html">Albums &amp; trips</a><a href="section.html?s=national-park-trips">National Park Trips</a><a href="section.html?s=family">Family</a><a href="section.html?s=europe-overseas">Europe &amp; Overseas</a><a href="journal.html">Journal</a><a href="parks.html">Parks roadmap</a><a href="trips.html">Trip planner</a><a href="buddy.html">Travel Buddy</a><a href="rides.html">Motorcycle rides</a><a href="dashboard.html">Ranger station</a></nav>
 <div class="foot-note"><p class="mono">Leave no trace · Take only pictures</p><p class="egg-hint">Sasquatch has been spotted on this site. Type his other name to see him.</p><p class="mono small">Sample albums use photos from Wikimedia Commons, credited on each photo. Map data © OpenStreetMap contributors, OpenTopoMap. Park locations: National Park Service. Travel Buddy places: OpenStreetMap, Wikipedia, Wikivoyage; weather: Open-Meteo.</p><p class="mono small">Site by RGWebD</p></div>
 </div></footer>'''
 
 def scripts(*names):
-    s = f'<script src="assets/config.js?v={V}"></script><script src="assets/js/core.js?v={V}"></script>'
+    s = f'<script src="assets/config.js?v={V}"></script><script src="assets/js/core.js?v={V}"></script><script src="assets/js/media.js?v={V}"></script>'
     for n in names:
         if n.startswith('vendor:'): s += f'<script src="assets/vendor/{n[7:]}"></script>'
         else: s += f'<script src="assets/js/{n}.js?v={V}"></script>'
